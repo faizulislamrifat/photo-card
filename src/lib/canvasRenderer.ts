@@ -2148,6 +2148,591 @@ export async function renderPhotoCardToCanvas(
       drawLogoOrWatermark(ctx, state, logoImg, w - pad, Math.round(24 * scale), scale * 0.85, state.colors.accent);
       ctx.restore();
     }
+  } else if (layout === "exclusive-glass-neon") {
+    // 1. Cyber Glassmorphism + Neon HUD Frame
+    if (layerVisible("mainImage")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("mainImage");
+      drawCoverImage(ctx, mainImg, 0, 0, w, h, state.mainImageZoom, state.mainImageX, state.mainImageY, {
+        effect: state.portraitEffect,
+        rimColor: state.rimColor,
+        placeholderBg: state.colors.primaryBg,
+        placeholderAccent: state.colors.accent,
+      });
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "rgba(0,0,0,0.18)");
+      grad.addColorStop(0.5, "rgba(0,0,0,0.45)");
+      grad.addColorStop(1, "rgba(0,0,0,0.88)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    // Neon corner HUD brackets
+    ctx.save();
+    ctx.strokeStyle = state.colors.accent;
+    ctx.lineWidth = Math.round(5 * scale);
+    ctx.shadowColor = state.colors.accent;
+    ctx.shadowBlur = Math.round(16 * scale);
+    const m = Math.round(32 * scale);
+    const arm = Math.round(56 * scale);
+    ctx.beginPath();
+    ctx.moveTo(m, m + arm); ctx.lineTo(m, m); ctx.lineTo(m + arm, m);
+    ctx.moveTo(w - m - arm, m); ctx.lineTo(w - m, m); ctx.lineTo(w - m, m + arm);
+    ctx.moveTo(m, h - m - arm); ctx.lineTo(m, h - m); ctx.lineTo(m + arm, h - m);
+    ctx.moveTo(w - m - arm, h - m); ctx.lineTo(w - m, h - m); ctx.lineTo(w - m, h - m - arm);
+    ctx.stroke();
+    ctx.restore();
+
+    // Frosted Glass Headline Panel
+    const panelX = Math.round(pad * 0.9);
+    const panelW = w - panelX * 2;
+    const panelH = Math.round(h * 0.34);
+    const panelY = h - panelH - Math.round(pad * 1.3);
+    ctx.save();
+    drawRoundedRect(ctx, panelX, panelY, panelW, panelH, Math.round(28 * scale));
+    ctx.fillStyle = `${state.colors.primaryBg}CC`;
+    ctx.fill();
+    ctx.strokeStyle = state.colors.accent;
+    ctx.lineWidth = Math.round(2.5 * scale);
+    ctx.stroke();
+    ctx.restore();
+
+    if (layerVisible("badge") && state.badgeText.trim()) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("badge");
+      drawBadgePill(
+        ctx,
+        state.badgeText,
+        panelX + Math.round(28 * scale),
+        panelY - Math.round(24 * scale),
+        state.colors.badgeBg,
+        state.colors.badgeText,
+        scale,
+        "left"
+      );
+      ctx.restore();
+    }
+
+    if (layerVisible("headline")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("headline");
+      drawHighlightedTextBlock(
+        ctx,
+        state.headline,
+        highlightedSet,
+        {
+          x: panelX + Math.round(32 * scale),
+          y: panelY + Math.round(44 * scale),
+          maxWidth: panelW - Math.round(64 * scale),
+          maxHeight: panelH - Math.round(78 * scale),
+        },
+        {
+          fontFamily: state.fontFamily,
+          baseFontSize: Math.round(52 * scale),
+          fontSizePct: state.fontSizePct,
+          lineSpacingPct: state.lineSpacingPct,
+          lineMode: state.lineMode,
+          alignH: state.alignH,
+          alignV: "middle",
+          textColor: state.colors.textColor,
+          highlightColor: state.colors.highlightColor,
+          shadow: true,
+          offsetX: state.headlineX,
+          offsetY: state.headlineY,
+        }
+      );
+      ctx.restore();
+    }
+
+    if (layerVisible("footer")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("footer");
+      drawFooterBar(ctx, state, w, h, Math.round(66 * scale), scale);
+      ctx.restore();
+    }
+
+    if (layerVisible("logo")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("logo");
+      drawLogoOrWatermark(ctx, state, logoImg, w - pad, Math.round(46 * scale), scale * 0.9, state.colors.accent);
+      ctx.restore();
+    }
+  } else if (layout === "exclusive-magazine-vogue") {
+    // 2. High-Fashion Editorial Magazine Cover
+    if (layerVisible("mainImage")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("mainImage");
+      drawCoverImage(ctx, mainImg, 0, 0, w, h, state.mainImageZoom, state.mainImageX, state.mainImageY, {
+        effect: state.portraitEffect,
+        rimColor: state.rimColor,
+        placeholderBg: state.colors.primaryBg,
+        placeholderAccent: state.colors.accent,
+      });
+      const grad = ctx.createLinearGradient(0, h * 0.35, 0, h);
+      grad.addColorStop(0, "rgba(0,0,0,0.04)");
+      grad.addColorStop(0.55, `${state.colors.primaryBg}B8`);
+      grad.addColorStop(1, state.colors.primaryBg);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    // Top Magazine Masthead Rule
+    ctx.save();
+    ctx.fillStyle = state.colors.accent;
+    ctx.fillRect(pad, Math.round(32 * scale), w - pad * 2, Math.round(4 * scale));
+    ctx.fillStyle = state.colors.textColor;
+    ctx.font = `800 ${Math.round(24 * scale)}px "Hind Siliguri", sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((state.portalName || "SPECIAL EDITION").toUpperCase(), pad, Math.round(46 * scale));
+    ctx.restore();
+
+    // Left vertical editorial accent bar beside headline
+    const hlY = Math.round(h * 0.62);
+    const hlH = Math.round(h * 0.26);
+    ctx.save();
+    ctx.fillStyle = state.colors.accent;
+    ctx.fillRect(pad, hlY, Math.round(10 * scale), hlH);
+    ctx.restore();
+
+    if (layerVisible("badge") && state.badgeText.trim()) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("badge");
+      drawBadgePill(
+        ctx,
+        state.badgeText,
+        pad + Math.round(26 * scale),
+        hlY - Math.round(58 * scale),
+        state.colors.badgeBg,
+        state.colors.badgeText,
+        scale,
+        "left"
+      );
+      ctx.restore();
+    }
+
+    if (layerVisible("headline")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("headline");
+      drawHighlightedTextBlock(
+        ctx,
+        state.headline,
+        highlightedSet,
+        {
+          x: pad + Math.round(28 * scale),
+          y: hlY,
+          maxWidth: w - pad * 2 - Math.round(28 * scale),
+          maxHeight: hlH,
+        },
+        {
+          fontFamily: state.fontFamily,
+          baseFontSize: Math.round(56 * scale),
+          fontSizePct: state.fontSizePct,
+          lineSpacingPct: state.lineSpacingPct,
+          lineMode: state.lineMode,
+          alignH: "left",
+          alignV: "middle",
+          textColor: state.colors.textColor,
+          highlightColor: state.colors.highlightColor,
+          shadow: true,
+          offsetX: state.headlineX,
+          offsetY: state.headlineY,
+        }
+      );
+      ctx.restore();
+    }
+
+    if (layerVisible("footer")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("footer");
+      drawFooterBar(ctx, state, w, h, Math.round(72 * scale), scale);
+      ctx.restore();
+    }
+
+    if (layerVisible("logo")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("logo");
+      drawLogoOrWatermark(ctx, state, logoImg, w - pad, Math.round(44 * scale), scale * 0.85, state.colors.accent);
+      ctx.restore();
+    }
+  } else if (layout === "exclusive-diagonal-slash") {
+    // 3. Kinetic Diagonal Slash Sports & Breaking Layout
+    const splitY = Math.round(h * 0.57);
+    const slant = Math.round(58 * scale);
+
+    if (layerVisible("mainImage")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("mainImage");
+      drawCoverImage(ctx, mainImg, 0, 0, w, splitY + slant + 20, state.mainImageZoom, state.mainImageX, state.mainImageY, {
+        effect: state.portraitEffect,
+        rimColor: state.rimColor,
+        placeholderBg: state.colors.secondaryBg,
+        placeholderAccent: state.colors.accent,
+      });
+      ctx.restore();
+    }
+
+    // Diagonal slash solid bottom panel
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, splitY + slant);
+    ctx.lineTo(w, splitY - slant);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    const bgGrad = ctx.createLinearGradient(0, splitY - slant, w, h);
+    bgGrad.addColorStop(0, state.colors.primaryBg);
+    bgGrad.addColorStop(1, state.colors.secondaryBg);
+    ctx.fillStyle = bgGrad;
+    ctx.fill();
+
+    // Accent neon diagonal stripe
+    ctx.beginPath();
+    ctx.moveTo(0, splitY + slant);
+    ctx.lineTo(w, splitY - slant);
+    ctx.strokeStyle = state.colors.accent;
+    ctx.lineWidth = Math.round(14 * scale);
+    ctx.stroke();
+    ctx.restore();
+
+    if (layerVisible("badge") && state.badgeText.trim()) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("badge");
+      drawBadgePill(ctx, state.badgeText, pad, Math.round(36 * scale), state.colors.badgeBg, state.colors.badgeText, scale);
+      ctx.restore();
+    }
+
+    if (layerVisible("headline")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("headline");
+      drawHighlightedTextBlock(
+        ctx,
+        state.headline,
+        highlightedSet,
+        {
+          x: pad,
+          y: splitY + Math.round(28 * scale),
+          maxWidth: w - pad * 2,
+          maxHeight: h - splitY - Math.round(118 * scale),
+        },
+        {
+          fontFamily: state.fontFamily,
+          baseFontSize: Math.round(56 * scale),
+          fontSizePct: state.fontSizePct,
+          lineSpacingPct: state.lineSpacingPct,
+          lineMode: state.lineMode,
+          alignH: state.alignH,
+          alignV: "middle",
+          textColor: state.colors.textColor,
+          highlightColor: state.colors.highlightColor,
+          shadow: true,
+          offsetX: state.headlineX,
+          offsetY: state.headlineY,
+        }
+      );
+      ctx.restore();
+    }
+
+    if (layerVisible("footer")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("footer");
+      drawFooterBar(ctx, state, w, h, Math.round(74 * scale), scale);
+      ctx.restore();
+    }
+
+    if (layerVisible("logo")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("logo");
+      drawLogoOrWatermark(ctx, state, logoImg, w - pad, Math.round(36 * scale), scale * 0.9, state.colors.accent);
+      ctx.restore();
+    }
+  } else if (layout === "exclusive-royal-arch") {
+    // 4. Royal Arch & Gold Foil Heritage Frame (Luxury / Islamic / Quote / Special)
+    // Ornate double border
+    const bm = Math.round(24 * scale);
+    ctx.save();
+    ctx.strokeStyle = state.colors.accent;
+    ctx.lineWidth = Math.round(3 * scale);
+    drawRoundedRect(ctx, bm, bm, w - bm * 2, h - bm * 2, Math.round(20 * scale));
+    ctx.stroke();
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = Math.round(1.5 * scale);
+    drawRoundedRect(ctx, bm + Math.round(10 * scale), bm + Math.round(10 * scale), w - (bm + Math.round(10 * scale)) * 2, h - (bm + Math.round(10 * scale)) * 2, Math.round(14 * scale));
+    ctx.stroke();
+    ctx.restore();
+
+    // Arched Photo Window
+    const archW = Math.round(w * 0.72);
+    const archH = Math.round(h * 0.46);
+    const archX = Math.round((w - archW) / 2);
+    const archY = Math.round(h * 0.11);
+    const archR = Math.round(archW / 2);
+
+    if (layerVisible("mainImage")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("mainImage");
+      ctx.beginPath();
+      ctx.moveTo(archX, archY + archH);
+      ctx.lineTo(archX, archY + Math.min(archR, archH * 0.55));
+      ctx.quadraticCurveTo(archX, archY, archX + archW / 2, archY);
+      ctx.quadraticCurveTo(archX + archW, archY, archX + archW, archY + Math.min(archR, archH * 0.55));
+      ctx.lineTo(archX + archW, archY + archH);
+      ctx.closePath();
+      ctx.save();
+      ctx.clip();
+      drawCoverImage(ctx, mainImg, archX, archY, archW, archH, state.mainImageZoom, state.mainImageX, state.mainImageY, {
+        effect: state.portraitEffect,
+        rimColor: state.rimColor,
+        placeholderBg: state.colors.cardBg,
+        placeholderAccent: state.colors.accent,
+      });
+      ctx.restore();
+      ctx.strokeStyle = state.colors.accent;
+      ctx.lineWidth = Math.round(5 * scale);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (layerVisible("badge") && state.badgeText.trim()) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("badge");
+      drawBadgePill(ctx, state.badgeText, Math.round(w * 0.08), Math.round(44 * scale), state.colors.badgeBg, state.colors.badgeText, scale);
+      ctx.restore();
+    }
+
+    if (layerVisible("headline")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("headline");
+      drawHighlightedTextBlock(
+        ctx,
+        state.headline,
+        highlightedSet,
+        {
+          x: pad + Math.round(16 * scale),
+          y: archY + archH + Math.round(28 * scale),
+          maxWidth: w - (pad + Math.round(16 * scale)) * 2,
+          maxHeight: h - (archY + archH) - Math.round(128 * scale),
+        },
+        {
+          fontFamily: state.fontFamily,
+          baseFontSize: Math.round(50 * scale),
+          fontSizePct: state.fontSizePct,
+          lineSpacingPct: state.lineSpacingPct,
+          lineMode: state.lineMode,
+          alignH: "center",
+          alignV: "middle",
+          textColor: state.colors.textColor,
+          highlightColor: state.colors.highlightColor,
+          shadow: false,
+          offsetX: state.headlineX,
+          offsetY: state.headlineY,
+        }
+      );
+      ctx.restore();
+    }
+
+    if (layerVisible("footer")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("footer");
+      drawFooterBar(ctx, state, w, h, Math.round(70 * scale), scale);
+      ctx.restore();
+    }
+
+    if (layerVisible("logo")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("logo");
+      drawLogoOrWatermark(ctx, state, logoImg, w - Math.round(w * 0.08), Math.round(44 * scale), scale * 0.85, state.colors.accent);
+      ctx.restore();
+    }
+  } else if (layout === "exclusive-polaroid-editorial") {
+    // 5. Elevated Polaroid Scrapbook Editorial Frame
+    const frameW = Math.round(w * 0.82);
+    const frameH = Math.round(h * 0.52);
+    const frameX = Math.round((w - frameW) / 2);
+    const frameY = Math.round(h * 0.09);
+    const borderPx = Math.round(18 * scale);
+
+    // Crisp White Polaroid Backing with soft shadow
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = Math.round(32 * scale);
+    ctx.shadowOffsetY = Math.round(16 * scale);
+    drawRoundedRect(ctx, frameX, frameY, frameW, frameH + Math.round(32 * scale), Math.round(12 * scale));
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.restore();
+
+    if (layerVisible("mainImage")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("mainImage");
+      drawCoverImage(
+        ctx,
+        mainImg,
+        frameX + borderPx,
+        frameY + borderPx,
+        frameW - borderPx * 2,
+        frameH - borderPx * 1.4,
+        state.mainImageZoom,
+        state.mainImageX,
+        state.mainImageY,
+        {
+          radius: Math.round(6 * scale),
+          effect: state.portraitEffect,
+          rimColor: state.rimColor,
+          placeholderBg: state.colors.cardBg,
+          placeholderAccent: state.colors.accent,
+        }
+      );
+      ctx.restore();
+    }
+
+    // Accent tape strip at top center of polaroid
+    ctx.save();
+    ctx.fillStyle = state.colors.accent;
+    ctx.globalAlpha = 0.92;
+    drawRoundedRect(ctx, w / 2 - Math.round(70 * scale), frameY - Math.round(16 * scale), Math.round(140 * scale), Math.round(30 * scale), Math.round(6 * scale));
+    ctx.fill();
+    ctx.restore();
+
+    if (layerVisible("badge") && state.badgeText.trim()) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("badge");
+      drawBadgePill(ctx, state.badgeText, frameX + borderPx, frameY + frameH - Math.round(10 * scale), state.colors.badgeBg, state.colors.badgeText, scale * 0.9);
+      ctx.restore();
+    }
+
+    if (layerVisible("headline")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("headline");
+      drawHighlightedTextBlock(
+        ctx,
+        state.headline,
+        highlightedSet,
+        {
+          x: pad,
+          y: frameY + frameH + Math.round(52 * scale),
+          maxWidth: w - pad * 2,
+          maxHeight: h - (frameY + frameH) - Math.round(145 * scale),
+        },
+        {
+          fontFamily: state.fontFamily,
+          baseFontSize: Math.round(52 * scale),
+          fontSizePct: state.fontSizePct,
+          lineSpacingPct: state.lineSpacingPct,
+          lineMode: state.lineMode,
+          alignH: "center",
+          alignV: "middle",
+          textColor: state.colors.textColor,
+          highlightColor: state.colors.highlightColor,
+          shadow: false,
+          offsetX: state.headlineX,
+          offsetY: state.headlineY,
+        }
+      );
+      ctx.restore();
+    }
+
+    if (layerVisible("footer")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("footer");
+      drawFooterBar(ctx, state, w, h, Math.round(72 * scale), scale);
+      ctx.restore();
+    }
+
+    if (layerVisible("logo")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("logo");
+      drawLogoOrWatermark(ctx, state, logoImg, w - pad, Math.round(28 * scale), scale * 0.85, state.colors.accent);
+      ctx.restore();
+    }
+  } else if (layout === "exclusive-tv-broadcast") {
+    // 6. 24/7 Live TV Broadcast Studio Lower-Third Chyron
+    if (layerVisible("mainImage")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("mainImage");
+      drawCoverImage(ctx, mainImg, 0, 0, w, h, state.mainImageZoom, state.mainImageX, state.mainImageY, {
+        effect: state.portraitEffect,
+        rimColor: state.rimColor,
+        placeholderBg: "#0F172A",
+        placeholderAccent: state.colors.accent,
+      });
+      const grad = ctx.createLinearGradient(0, h * 0.45, 0, h);
+      grad.addColorStop(0, "rgba(0,0,0,0)");
+      grad.addColorStop(0.65, "rgba(0,0,0,0.65)");
+      grad.addColorStop(1, "rgba(0,0,0,0.92)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    // Top-left LIVE indicator pill
+    if (layerVisible("badge") && state.badgeText.trim()) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("badge");
+      drawBadgePill(ctx, `● ${state.badgeText}`, pad, Math.round(36 * scale), state.colors.badgeBg, state.colors.badgeText, scale);
+      ctx.restore();
+    }
+
+    // Broadcast Lower-Third Chyron Box
+    const chyronY = Math.round(h * 0.66);
+    const chyronH = Math.round(h * 0.24);
+    ctx.save();
+    ctx.fillStyle = state.colors.primaryBg;
+    ctx.fillRect(0, chyronY, w, chyronH);
+    // Top glowing broadcast accent bar
+    ctx.fillStyle = state.colors.accent;
+    ctx.fillRect(0, chyronY, w, Math.round(10 * scale));
+    // Left vertical ticker stripe
+    ctx.fillStyle = state.colors.badgeBg;
+    ctx.fillRect(0, chyronY, Math.round(22 * scale), chyronH);
+    ctx.restore();
+
+    if (layerVisible("headline")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("headline");
+      drawHighlightedTextBlock(
+        ctx,
+        state.headline,
+        highlightedSet,
+        {
+          x: pad + Math.round(16 * scale),
+          y: chyronY + Math.round(20 * scale),
+          maxWidth: w - pad * 2 - Math.round(16 * scale),
+          maxHeight: chyronH - Math.round(32 * scale),
+        },
+        {
+          fontFamily: state.fontFamily,
+          baseFontSize: Math.round(54 * scale),
+          fontSizePct: state.fontSizePct,
+          lineSpacingPct: state.lineSpacingPct,
+          lineMode: state.lineMode,
+          alignH: "left",
+          alignV: "middle",
+          textColor: state.colors.textColor,
+          highlightColor: state.colors.highlightColor,
+          shadow: true,
+          offsetX: state.headlineX,
+          offsetY: state.headlineY,
+        }
+      );
+      ctx.restore();
+    }
+
+    if (layerVisible("footer")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("footer");
+      drawFooterBar(ctx, state, w, h, Math.round(h - (chyronY + chyronH)), scale);
+      ctx.restore();
+    }
+
+    if (layerVisible("logo")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("logo");
+      drawLogoOrWatermark(ctx, state, logoImg, w - pad, Math.round(36 * scale), scale * 0.9, state.colors.accent);
+      ctx.restore();
+    }
   }
 
   // ==================== 3. CUSTOM PNG FRAME OVERLAY ====================

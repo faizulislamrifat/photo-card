@@ -1,5 +1,6 @@
 import type { TemplateCategory, TemplateDefinition } from "@/types/photocard";
 import { EXTRA_TEMPLATES } from "@/lib/extraTemplates";
+import { buildSignatureTemplates } from "@/lib/signatureTemplates";
 
 export const TEMPLATE_CATEGORIES: TemplateCategory[] = [
   "জাতীয়",
@@ -1277,7 +1278,10 @@ const RAW_TEMPLATES: TemplateDefinition[] = [
   },
 ];
 
-export const TEMPLATES: TemplateDefinition[] = [...RAW_TEMPLATES, ...EXTRA_TEMPLATES].map((t) => {
+const BASE_TEMPLATES: TemplateDefinition[] = [...RAW_TEMPLATES, ...EXTRA_TEMPLATES];
+const SIGNATURE_TEMPLATES: TemplateDefinition[] = buildSignatureTemplates(BASE_TEMPLATES.length, 1000);
+
+export const TEMPLATES: TemplateDefinition[] = [...BASE_TEMPLATES, ...SIGNATURE_TEMPLATES].map((t) => {
   let defaultMainImage = "/samples/news-city.jpg";
   if (t.isQuote) {
     defaultMainImage = "/samples/speaker-portrait.jpg";

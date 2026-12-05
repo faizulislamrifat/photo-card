@@ -40,7 +40,13 @@ export type TemplateLayoutKind =
   | "thumbnail-split-2"
   | "thumbnail-triptych-3"
   | "video-reel"
-  | "psd-ultra-frame";
+  | "psd-ultra-frame"
+  | "exclusive-glass-neon"
+  | "exclusive-magazine-vogue"
+  | "exclusive-diagonal-slash"
+  | "exclusive-royal-arch"
+  | "exclusive-polaroid-editorial"
+  | "exclusive-tv-broadcast";
 
 export type PortraitEffect = "normal" | "bw" | "neon-rim" | "duotone";
 export type LogoShape = "original" | "square" | "rounded" | "circle" | "pill";

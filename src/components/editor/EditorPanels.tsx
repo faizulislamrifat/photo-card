@@ -136,6 +136,7 @@ export function EditorPanels({
 }: Props) {
   const [tplSearch, setTplSearch] = useState("");
   const [tplCategory, setTplCategory] = useState<"সব" | TemplateCategory>("সব");
+  const [tplLimit, setTplLimit] = useState(20);
   const [selectedLayerId, setSelectedLayerId] = useState<string>("headline");
   const [aiLoading, setAiLoading] = useState(false);
   const [bgLoading, setBgLoading] = useState(false);
@@ -1769,7 +1770,7 @@ export function EditorPanels({
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
-          {filteredTemplates.map((t) => {
+          {filteredTemplates.slice(0, tplLimit).map((t) => {
             const active = t.slug === template.slug;
             const isViral = t.popularScore >= 95;
             return (
@@ -1815,6 +1816,16 @@ export function EditorPanels({
             );
           })}
         </div>
+
+        {tplLimit < filteredTemplates.length && (
+          <button
+            type="button"
+            onClick={() => setTplLimit((n) => n + 24)}
+            className="w-full rounded-xl bg-[#264653] py-2 text-xs font-extrabold text-[#E9C46A] hover:opacity-95"
+          >
+            আরও দেখুন ({filteredTemplates.length - tplLimit}টি বাকি)
+          </button>
+        )}
       </div>
     );
   }

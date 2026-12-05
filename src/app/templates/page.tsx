@@ -19,6 +19,8 @@ export default function TemplatesPage() {
   const [category, setCategory] = useState<"সব" | TemplateCategory>("সব");
   const [sizeFilter, setSizeFilter] = useState<SizeFilter>("all");
   const [sortBy, setSortBy] = useState<"popular" | "name">("popular");
+  const [exclusiveOnly, setExclusiveOnly] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(24);
 
   // Preview Modal
   const [previewTpl, setPreviewTpl] = useState<TemplateDefinition | null>(null);
@@ -38,6 +40,7 @@ export default function TemplatesPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return TEMPLATES.filter((t) => {
+      if (exclusiveOnly && !t.layout.startsWith("exclusive-")) return false;
       if (category !== "সব" && t.category !== category) return false;
       if (sizeFilter === "square" && !(t.width === 1200 && t.height === 1200)) return false;
       if (sizeFilter === "portrait" && !(t.width === 1200 && t.height > 1200)) return false;
@@ -56,7 +59,12 @@ export default function TemplatesPage() {
     }).sort((a, b) =>
       sortBy === "popular" ? b.popularScore - a.popularScore : a.name.localeCompare(b.name, "bn")
     );
-  }, [category, search, sizeFilter, sortBy]);
+  }, [category, search, sizeFilter, sortBy, exclusiveOnly]);
+
+  const visibleTemplates = useMemo(
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount]
+  );
 
   const openPreview = (tpl: TemplateDefinition) => {
     setPreviewTpl(tpl);
@@ -104,11 +112,30 @@ export default function TemplatesPage() {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="টেমপ্লেট খুঁজুন..."
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setVisibleCount(24);
+                }}
+                placeholder="১,০০০+ টেমপ্লেট খুঁজুন..."
                 className="w-52 rounded-xl border border-[#264653]/15 bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-[#2A9D8F] dark:border-white/15 dark:bg-[#13262f]"
               />
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setExclusiveOnly((v) => !v);
+                setVisibleCount(24);
+              }}
+              className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+                exclusiveOnly
+                  ? "bg-gradient-to-r from-[#2A9D8F] to-[#264653] text-[#E9C46A] shadow-xs"
+                  : "border border-[#264653]/15 bg-white text-[#264653] hover:bg-[#E9C46A]/15 dark:border-white/15 dark:bg-[#13262f] dark:text-slate-200"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              এক্সক্লুসিভ সিগনেচার
+            </button>
 
             <select
               value={sizeFilter}
@@ -140,7 +167,10 @@ export default function TemplatesPage() {
             <button
               key={cat}
               type="button"
-              onClick={() => setCategory(cat)}
+              onClick={() => {
+                setCategory(cat);
+                setVisibleCount(24);
+              }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 category === cat
                   ? "bg-[#264653] text-[#E9C46A] shadow-xs"
@@ -158,8 +188,9 @@ export default function TemplatesPage() {
             এই ফিল্টারে কোনো টেমপ্লেট পাওয়া যায়নি।
           </div>
         ) : (
+          <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((tpl) => (
+            {visibleTemplates.map((tpl) => (
               <div
                 key={tpl.slug}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-[#264653]/12 bg-white shadow-xs transition duration-200 hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-[#13262f]"
@@ -210,11 +241,15 @@ export default function TemplatesPage() {
                       <h3 className="truncate text-base font-extrabold text-[#264653] dark:text-white">
                         {tpl.name}
                       </h3>
-                      {tpl.popularScore >= 95 && (
+                      {tpl.layout.startsWith("exclusive-") ? (
+                        <span className="shrink-0 rounded-full bg-gradient-to-r from-[#264653] to-[#2A9D8F] px-2 py-0.5 text-[10px] font-extrabold text-[#E9C46A]">
+                          ✦ ইউনিক
+                        </span>
+                      ) : tpl.popularScore >= 95 ? (
                         <span className="shrink-0 rounded-full bg-[#E76F51]/15 px-2 py-0.5 text-[10px] font-extrabold text-[#E76F51]">
                           🔥 ভাইরাল
                         </span>
-                      )}
+                      ) : null}
                     </div>
                     <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
                       {tpl.category} · {tpl.width}×{tpl.height} px
@@ -252,6 +287,23 @@ export default function TemplatesPage() {
               </div>
             ))}
           </div>
+
+          {visibleCount < filtered.length && (
+            <div className="mt-8 flex flex-col items-center gap-2">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                দেখানো হচ্ছে {visibleTemplates.length} / {filtered.length} টি টেমপ্লেট
+              </p>
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + 24)}
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#264653] px-6 py-3 text-sm font-extrabold text-[#E9C46A] shadow-md transition hover:scale-[1.02] hover:opacity-95"
+              >
+                <Sparkles className="h-4 w-4" />
+                আরও ২৪টি টেমপ্লেট দেখুন (বাকি {filtered.length - visibleCount} টি)
+              </button>
+            </div>
+          )}
+          </>
         )}
       </main>
 
