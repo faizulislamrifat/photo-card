@@ -1,8 +1,8 @@
 -- Photo Card — Supabase PostgreSQL Schema
--- Run this SQL once inside your Supabase SQL Editor when deploying to production.
+-- Run this SQL once inside your Supabase Dashboard -> SQL Editor -> New Query -> Run.
 
 create table if not exists public.pc_users (
-  id uuid primary key default gen_random_uuid(),
+  id text primary key,
   name text not null,
   identifier text unique not null,
   avatar text,
@@ -16,7 +16,7 @@ create table if not exists public.pc_users (
 );
 
 create table if not exists public.pc_licenses (
-  id uuid primary key default gen_random_uuid(),
+  id text primary key,
   key text unique not null,
   plan text not null,
   status text not null default 'active',
@@ -33,7 +33,7 @@ create table if not exists public.pc_licenses (
 );
 
 create table if not exists public.pc_payment_orders (
-  id uuid primary key default gen_random_uuid(),
+  id text primary key,
   plan_name text not null,
   plan text not null,
   amount integer not null,
@@ -46,6 +46,22 @@ create table if not exists public.pc_payment_orders (
   created_at bigint not null
 );
 
+create table if not exists public.pc_coupons (
+  id text primary key,
+  code text unique not null,
+  discount_pct integer not null default 20,
+  active boolean not null default true,
+  used_count integer not null default 0,
+  created_at bigint not null
+);
+
+-- Default starter coupon (20% off)
+insert into public.pc_coupons (id, code, discount_pct, active, used_count, created_at)
+values ('default-welcome20', 'WELCOME20', 20, true, 0, (extract(epoch from now()) * 1000)::bigint)
+on conflict (code) do nothing;
+
+-- Enable Row Level Security (server uses service_role key, blocking direct public access)
 alter table public.pc_users enable row level security;
 alter table public.pc_licenses enable row level security;
 alter table public.pc_payment_orders enable row level security;
+alter table public.pc_coupons enable row level security;

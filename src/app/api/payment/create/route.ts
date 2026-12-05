@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     const { planName, amount, fullName, phone, method, trxId } = body ?? {};
 
     // Always record the payment request in Admin Store so it shows up in /admin!
-    const order = createPaymentOrder({
+    const order = await createPaymentOrder({
       planName: String(planName || "মাসিক প্যাকেজ"),
       amount: Number(amount) || 500,
       method: String(method || "bkash"),

@@ -5,7 +5,7 @@ import { createUserToken, toSafeUser, USER_COOKIE_NAME } from "@/lib/userAuth";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { user, error } = authenticateUserAccount(
+    const { user, error } = await authenticateUserAccount(
       String(body?.identifier || ""),
       String(body?.password || "")
     );

@@ -21,10 +21,10 @@ export async function POST(request: Request) {
 
     // 1. Check real admin-issued licenses in data/store.json
     const currentUser = await getCurrentUser();
-    const stored = verifyStoredLicense(rawKey, currentUser ? `user:${currentUser.id}` : deviceId);
+    const stored = await verifyStoredLicense(rawKey, currentUser ? `user:${currentUser.id}` : deviceId);
     if (stored.valid && stored.record) {
       if (currentUser) {
-        attachLicenseToUser(
+        await attachLicenseToUser(
           currentUser.id,
           stored.record.plan,
           stored.record.key,

@@ -6,6 +6,7 @@ import {
   createLicenseRecord,
   deleteCoupon,
   deleteLicenseRecord,
+  getStorageMode,
   readAdminStore,
   rejectPaymentOrder,
   resetUserPasswordByAdmin,
@@ -27,8 +28,9 @@ async function requireAdmin() {
 export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
-  const store = readAdminStore();
+  const store = await readAdminStore();
   return NextResponse.json({
+    storageMode: getStorageMode(),
     licenses: store.licenses,
     orders: store.orders,
     users: store.users.map(toSafeUser),
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
     const plan: PlanType =
       body?.plan === "lifetime" || body?.plan === "quarterly" ? body.plan : "monthly";
     const defaultAmount = plan === "lifetime" ? 3000 : plan === "quarterly" ? 1000 : 500;
-    const record = createLicenseRecord({
+    const record = await createLicenseRecord({
       plan,
       customerName: String(body?.customerName || ""),
       customerPhone: String(body?.customerPhone || ""),
@@ -69,19 +71,19 @@ export async function PATCH(request: Request) {
 
     if (action === "toggle-license") {
       const status = body?.status === "revoked" ? "revoked" : "active";
-      const updated = updateLicenseStatus(String(body?.id || ""), status);
+      const updated = await updateLicenseStatus(String(body?.id || ""), status);
       if (!updated) return NextResponse.json({ error: "পাওয়া যায়নি।" }, { status: 404 });
       return NextResponse.json({ record: updated });
     }
 
     if (action === "approve-order") {
-      const result = approvePaymentOrder(String(body?.orderId || ""));
+      const result = await approvePaymentOrder(String(body?.orderId || ""));
       if (!result) return NextResponse.json({ error: "অর্ডার পাওয়া যায়নি।" }, { status: 404 });
       return NextResponse.json(result);
     }
 
     if (action === "reject-order") {
-      const ok = rejectPaymentOrder(String(body?.orderId || ""));
+      const ok = await rejectPaymentOrder(String(body?.orderId || ""));
       if (!ok) return NextResponse.json({ error: "অর্ডার পাওয়া যায়নি।" }, { status: 404 });
       return NextResponse.json({ ok: true });
     }
@@ -91,13 +93,13 @@ export async function PATCH(request: Request) {
         body?.plan === "lifetime" || body?.plan === "quarterly" || body?.plan === "monthly"
           ? body.plan
           : "free";
-      const updated = setUserPlanByAdmin(String(body?.userId || ""), nextPlan);
+      const updated = await setUserPlanByAdmin(String(body?.userId || ""), nextPlan);
       if (!updated) return NextResponse.json({ error: "ইউজার পাওয়া যায়নি।" }, { status: 404 });
       return NextResponse.json({ user: toSafeUser(updated) });
     }
 
     if (action === "reset-user-password") {
-      const res = resetUserPasswordByAdmin(String(body?.userId || ""));
+      const res = await resetUserPasswordByAdmin(String(body?.userId || ""));
       if (!res.tempPassword) {
         return NextResponse.json({ error: res.error || "রিসেট ব্যর্থ।" }, { status: 404 });
       }
@@ -105,7 +107,7 @@ export async function PATCH(request: Request) {
     }
 
     if (action === "create-coupon") {
-      const res = createCoupon(String(body?.code || ""), Number(body?.discountPct) || 10);
+      const res = await createCoupon(String(body?.code || ""), Number(body?.discountPct) || 10);
       if (res.error || !res.coupon) {
         return NextResponse.json({ error: res.error || "কুপন তৈরি ব্যর্থ।" }, { status: 400 });
       }
@@ -113,13 +115,13 @@ export async function PATCH(request: Request) {
     }
 
     if (action === "toggle-coupon") {
-      const updated = toggleCouponStatus(String(body?.id || ""));
+      const updated = await toggleCouponStatus(String(body?.id || ""));
       if (!updated) return NextResponse.json({ error: "পাওয়া যায়নি।" }, { status: 404 });
       return NextResponse.json({ coupon: updated });
     }
 
     if (action === "delete-coupon") {
-      const ok = deleteCoupon(String(body?.id || ""));
+      const ok = await deleteCoupon(String(body?.id || ""));
       if (!ok) return NextResponse.json({ error: "পাওয়া যায়নি।" }, { status: 404 });
       return NextResponse.json({ ok: true });
     }
@@ -135,7 +137,7 @@ export async function DELETE(request: Request) {
   if (denied) return denied;
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id") || "";
-  const ok = deleteLicenseRecord(id);
+  const ok = await deleteLicenseRecord(id);
   if (!ok) return NextResponse.json({ error: "পাওয়া যায়নি।" }, { status: 404 });
   return NextResponse.json({ ok: true });
 }

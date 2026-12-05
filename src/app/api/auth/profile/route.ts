@@ -11,7 +11,7 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ error: "আগে লগইন করুন।" }, { status: 401 });
   }
-  const orders = getUserPaymentHistory(user.id, user.identifier);
+  const orders = await getUserPaymentHistory(user.id, user.identifier);
   return NextResponse.json({ user, orders });
 }
 
@@ -26,7 +26,7 @@ export async function PATCH(request: Request) {
     const action = String(body?.action || "profile");
 
     if (action === "password") {
-      const res = updateUserPassword(
+      const res = await updateUserPassword(
         user.id,
         String(body?.currentPassword || ""),
         String(body?.newPassword || "")
@@ -37,7 +37,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ ok: true, message: "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!" });
     }
 
-    const updated = updateUserProfile(user.id, {
+    const updated = await updateUserProfile(user.id, {
       ...(typeof body?.name === "string" ? { name: body.name } : {}),
       ...(typeof body?.bio === "string" ? { bio: body.bio } : {}),
       ...(typeof body?.avatar === "string" ? { avatar: body.avatar } : {}),

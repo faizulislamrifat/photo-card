@@ -61,7 +61,7 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
   const token = cookieStore.get(USER_COOKIE_NAME)?.value;
   const userId = verifyUserToken(token);
   if (!userId) return null;
-  const rec = getUserById(userId);
+  const rec = await getUserById(userId);
   if (!rec) return null;
   return toSafeUser(rec);
 }

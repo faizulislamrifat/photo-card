@@ -46,6 +46,7 @@ export default function AdminDashboardPage() {
   const [orders, setOrders] = useState<PaymentOrderRecord[]>([]);
   const [users, setUsers] = useState<SafeUser[]>([]);
   const [coupons, setCoupons] = useState<CouponRecord[]>([]);
+  const [storageMode, setStorageMode] = useState<"supabase" | "local-json">("local-json");
   const [newCouponCode, setNewCouponCode] = useState("");
   const [newCouponPct, setNewCouponPct] = useState(20);
   const [resetPasswords, setResetPasswords] = useState<Record<string, string>>({});
@@ -82,6 +83,9 @@ export default function AdminDashboardPage() {
       setOrders(Array.isArray(data.orders) ? data.orders : []);
       setUsers(Array.isArray(data.users) ? data.users : []);
       setCoupons(Array.isArray(data.coupons) ? data.coupons : []);
+      if (data.storageMode === "supabase" || data.storageMode === "local-json") {
+        setStorageMode(data.storageMode);
+      }
     } finally {
       setLoadingData(false);
     }
@@ -365,6 +369,25 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <span
+              className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold sm:inline-flex ${
+                storageMode === "supabase"
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                  : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+              }`}
+              title={
+                storageMode === "supabase"
+                  ? "Supabase PostgreSQL ক্লাউড ডেটাবেজ কানেক্টেড"
+                  : "লোকাল store.json মোডে চলছে — Vercel-এর জন্য Supabase কানেক্ট করুন"
+              }
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  storageMode === "supabase" ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+              {storageMode === "supabase" ? "Supabase Cloud" : "Local JSON"}
+            </span>
             <button
               type="button"
               onClick={loadData}

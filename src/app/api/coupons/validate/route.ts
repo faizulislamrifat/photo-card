@@ -6,7 +6,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const code = String(body?.code || "");
     const amount = Number(body?.amount) || 0;
-    const result = validateCouponCode(code);
+    const result = await validateCouponCode(code);
     if (!result.valid || !result.coupon) {
       return NextResponse.json({ valid: false, error: result.error }, { status: 400 });
     }
