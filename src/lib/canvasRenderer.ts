@@ -2278,11 +2278,18 @@ export async function renderPhotoCardToCanvas(
       ctx.restore();
     }
 
-    // Top Magazine Masthead Rule
+    // Top Magazine Masthead Scrim & Rule (ensures crisp readability over bright photos)
     ctx.save();
+    const topScrim = ctx.createLinearGradient(0, 0, 0, Math.round(130 * scale));
+    topScrim.addColorStop(0, "rgba(0,0,0,0.58)");
+    topScrim.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = topScrim;
+    ctx.fillRect(0, 0, w, Math.round(130 * scale));
     ctx.fillStyle = state.colors.accent;
     ctx.fillRect(pad, Math.round(32 * scale), w - pad * 2, Math.round(4 * scale));
-    ctx.fillStyle = state.colors.textColor;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = Math.round(10 * scale);
     ctx.font = `800 ${Math.round(24 * scale)}px "Hind Siliguri", sans-serif`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
@@ -2290,8 +2297,8 @@ export async function renderPhotoCardToCanvas(
     ctx.restore();
 
     // Left vertical editorial accent bar beside headline
-    const hlY = Math.round(h * 0.62);
-    const hlH = Math.round(h * 0.26);
+    const hlY = Math.round(h * 0.64);
+    const hlH = Math.round(h * 0.24);
     ctx.save();
     ctx.fillStyle = state.colors.accent;
     ctx.fillRect(pad, hlY, Math.round(10 * scale), hlH);
@@ -2303,8 +2310,8 @@ export async function renderPhotoCardToCanvas(
       drawBadgePill(
         ctx,
         state.badgeText,
-        pad + Math.round(26 * scale),
-        hlY - Math.round(58 * scale),
+        pad,
+        hlY - Math.round(72 * scale),
         state.colors.badgeBg,
         state.colors.badgeText,
         scale,
@@ -2547,11 +2554,11 @@ export async function renderPhotoCardToCanvas(
       ctx.restore();
     }
   } else if (layout === "exclusive-polaroid-editorial") {
-    // 5. Elevated Polaroid Scrapbook Editorial Frame
-    const frameW = Math.round(w * 0.82);
-    const frameH = Math.round(h * 0.52);
+    // 5. Elevated Polaroid Scrapbook Editorial Frame (clean top logo clearance & neat badge placement)
+    const frameW = Math.round(w * 0.80);
+    const frameH = Math.round(h * 0.48);
     const frameX = Math.round((w - frameW) / 2);
-    const frameY = Math.round(h * 0.09);
+    const frameY = Math.round(h * 0.13);
     const borderPx = Math.round(18 * scale);
 
     // Crisp White Polaroid Backing with soft shadow
@@ -2559,7 +2566,7 @@ export async function renderPhotoCardToCanvas(
     ctx.shadowColor = "rgba(0,0,0,0.35)";
     ctx.shadowBlur = Math.round(32 * scale);
     ctx.shadowOffsetY = Math.round(16 * scale);
-    drawRoundedRect(ctx, frameX, frameY, frameW, frameH + Math.round(32 * scale), Math.round(12 * scale));
+    drawRoundedRect(ctx, frameX, frameY, frameW, frameH + Math.round(48 * scale), Math.round(12 * scale));
     ctx.fillStyle = "#FFFFFF";
     ctx.fill();
     ctx.restore();
@@ -2573,7 +2580,7 @@ export async function renderPhotoCardToCanvas(
         frameX + borderPx,
         frameY + borderPx,
         frameW - borderPx * 2,
-        frameH - borderPx * 1.4,
+        frameH - borderPx * 1.5,
         state.mainImageZoom,
         state.mainImageX,
         state.mainImageY,
@@ -2592,14 +2599,14 @@ export async function renderPhotoCardToCanvas(
     ctx.save();
     ctx.fillStyle = state.colors.accent;
     ctx.globalAlpha = 0.92;
-    drawRoundedRect(ctx, w / 2 - Math.round(70 * scale), frameY - Math.round(16 * scale), Math.round(140 * scale), Math.round(30 * scale), Math.round(6 * scale));
+    drawRoundedRect(ctx, w / 2 - Math.round(66 * scale), frameY - Math.round(15 * scale), Math.round(132 * scale), Math.round(28 * scale), Math.round(6 * scale));
     ctx.fill();
     ctx.restore();
 
     if (layerVisible("badge") && state.badgeText.trim()) {
       ctx.save();
       ctx.globalAlpha = layerAlpha("badge");
-      drawBadgePill(ctx, state.badgeText, frameX + borderPx, frameY + frameH - Math.round(10 * scale), state.colors.badgeBg, state.colors.badgeText, scale * 0.9);
+      drawBadgePill(ctx, state.badgeText, frameX + borderPx, frameY + frameH - Math.round(4 * scale), state.colors.badgeBg, state.colors.badgeText, scale * 0.85);
       ctx.restore();
     }
 
@@ -2612,9 +2619,9 @@ export async function renderPhotoCardToCanvas(
         highlightedSet,
         {
           x: pad,
-          y: frameY + frameH + Math.round(52 * scale),
+          y: frameY + frameH + Math.round(64 * scale),
           maxWidth: w - pad * 2,
-          maxHeight: h - (frameY + frameH) - Math.round(145 * scale),
+          maxHeight: h - (frameY + frameH) - Math.round(155 * scale),
         },
         {
           fontFamily: state.fontFamily,

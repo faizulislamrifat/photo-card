@@ -84,7 +84,7 @@ export default function DownloadAppPage() {
               </h1>
 
               <p className="max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
-                প্লে-স্টোর ছাড়াই ওয়েবসাইট থেকেই মাত্র ১ ক্লিকে ফোনে ইনস্টল করুন। অফলাইন প্রজেক্ট সেভ, ৭৪+ ভাইরাল টেমপ্লেট, ৫ সেকেন্ডে নিউজ লিংক থেকে কার্ড ও আল্ট্রা-HD ডাউনলোড — একদম নেটিভ অ্যাপের মতো দ্রুত অভিজ্ঞতা!
+                প্লে-স্টোর ছাড়াই ওয়েবসাইট থেকেই মাত্র ১ ক্লিকে ফোনে ইনস্টল করুন। অফলাইন প্রজেক্ট সেভ, ১,০০০+ ইউনিক টেমপ্লেট, ৫ সেকেন্ডে নিউজ লিংক থেকে কার্ড ও আল্ট্রা-HD ডাউনলোড — একদম নেটিভ অ্যাপের মতো দ্রুত অভিজ্ঞতা!
               </p>
 
               {/* Direct Install CTA */}
@@ -180,7 +180,7 @@ export default function DownloadAppPage() {
                     </div>
                     <div className="rounded-lg bg-[#E9C46A]/15 py-2 text-[#E9C46A]">
                       <Layers className="mx-auto mb-0.5 h-3.5 w-3.5" />
-                      ৭৪+ ডিজাইন
+                      ১,০০০+ ডিজাইন
                     </div>
                     <div className="rounded-lg bg-[#E76F51]/20 py-2 text-[#E76F51]">
                       <Download className="mx-auto mb-0.5 h-3.5 w-3.5" />

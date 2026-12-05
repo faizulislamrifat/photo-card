@@ -958,7 +958,7 @@ export function PhotoCardEditor({ slug, projectId }: Props) {
             <button
               type="button"
               onClick={() => setDownloadMenuOpen((v) => !v)}
-              className="flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2A9D8F] to-[#264653] px-4 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95"
+              className="relative z-40 flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2A9D8F] to-[#264653] px-4 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95"
             >
               <Download className="h-3.5 w-3.5" />
               <span>ডাউনলোড</span>
