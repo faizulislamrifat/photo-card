@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="pc-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#264653"/>
+      <stop offset="60%" stop-color="#1f5c63"/>
+      <stop offset="100%" stop-color="#2A9D8F"/>
+    </linearGradient>
+    <linearGradient id="pc-accent" x1="28" y1="22" x2="104" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E9C46A"/>
+      <stop offset="55%" stop-color="#F4A261"/>
+      <stop offset="100%" stop-color="#E76F51"/>
+    </linearGradient>
+    <linearGradient id="pc-photo" x1="30" y1="30" x2="94" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17323c"/>
+      <stop offset="100%" stop-color="#264653"/>
+    </linearGradient>
+    <filter id="pc-shadow" x="14" y="18" width="100" height="98" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0d1e24" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+
+  <!-- App Icon Squircle -->
+  <rect width="128" height="128" rx="30" fill="url(#pc-bg)"/>
+  <rect x="2" y="2" width="124" height="124" rx="28" stroke="#E9C46A" stroke-opacity="0.22" stroke-width="2"/>
+
+  <!-- Back tilted accent card -->
+  <rect x="28" y="22" width="76" height="82" rx="14" transform="rotate(6 66 63)" fill="url(#pc-accent)" opacity="0.92"/>
+
+  <!-- Foreground News Photo Card -->
+  <g filter="url(#pc-shadow)">
+    <rect x="24" y="24" width="76" height="82" rx="14" fill="#FFFFFF"/>
+    <!-- Photo frame inside card -->
+    <rect x="31" y="31" width="62" height="42" rx="8" fill="url(#pc-photo)"/>
+    <!-- Golden sun / lens dot -->
+    <circle cx="47" cy="45" r="6" fill="#E9C46A"/>
+    <!-- Stylized editorial landscape waves -->
+    <path d="M31 65 L49 50 L62 61 L74 47 L93 66 L93 73 L31 73 Z" fill="#2A9D8F"/>
+    <path d="M51 73 L72 52 L93 73 Z" fill="#F4A261" opacity="0.9"/>
+    <!-- Breaking/Category pill dot -->
+    <rect x="35" y="35" width="16" height="5" rx="2.5" fill="#E76F51"/>
+
+    <!-- Headline lines (with gold highlight word!) -->
+    <rect x="31" y="80" width="24" height="7" rx="3.5" fill="#E76F51"/>
+    <rect x="59" y="80" width="34" height="7" rx="3.5" fill="#264653"/>
+    <rect x="31" y="92" width="46" height="6" rx="3" fill="#264653" opacity="0.45"/>
+    <circle cx="88" cy="95" r="4" fill="#2A9D8F"/>
+  </g>
+
+  <!-- Sparkle badge (5-second instant magic) -->
+  <path d="M104 16 L106.4 22.6 L113 25 L106.4 27.4 L104 34 L101.6 27.4 L95 25 L101.6 22.6 Z" fill="#E9C46A"/>
+</svg>

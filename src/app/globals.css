@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --pc-charcoal: #264653;
+  --pc-teal: #2a9d8f;
+  --pc-gold: #e9c46a;
+  --pc-orange: #f4a261;
+  --pc-coral: #e76f51;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: #f6f9f9;
+  color: #162a33;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dark body {
+  background-color: #0f1c22;
+  color: #edf3f5;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(38, 70, 83, 0.28);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(42, 157, 143, 0.35);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(42, 157, 143, 0.65);
+}

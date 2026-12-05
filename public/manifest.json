@@ -1,0 +1,17 @@
+{
+  "name": "Photo Card — বাংলা নিউজ ফটো কার্ড স্টুডিও",
+  "short_name": "Photo Card",
+  "description": "নিউজ লিংক থেকে ৫ সেকেন্ডে প্রফেশনাল বাংলা ও ইংরেজি ফটো কার্ড, কোট কার্ড ও ইউটিউব থাম্বনেইল তৈরি করুন।",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#264653",
+  "theme_color": "#264653",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
