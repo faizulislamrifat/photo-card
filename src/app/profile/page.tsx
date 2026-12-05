@@ -421,6 +421,34 @@ export default function ProfilePage() {
               </div>
             </div>
 
+            {/* Referral & Free Bonus Card */}
+            <div className="rounded-2xl border border-[#E9C46A]/45 bg-gradient-to-br from-[#264653] to-[#17303a] p-6 text-white shadow-xs">
+              <p className="text-xs font-extrabold text-[#E9C46A]">
+                🎁 রেফারেল প্রোগ্রাম — ফ্রি +৫টি HD ডাউনলোড!
+              </p>
+              <p className="mt-1 text-xs text-white/80">
+                নিচের লিংকটি আপনার বন্ধু বা নিউজ পোর্টাল গ্রুপে শেয়ার করুন—লিংকে ঢুকলেই +৫টি বোনাস HD ফটো কার্ড ফ্রি আনলক হবে!
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <input
+                  readOnly
+                  value={`https://photo-card-swart.vercel.app/?ref=PC-${user.id.slice(0, 6).toUpperCase()}`}
+                  className="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/25 px-3 py-2 font-mono text-xs text-[#E9C46A]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const link = `https://photo-card-swart.vercel.app/?ref=PC-${user.id.slice(0, 6).toUpperCase()}`;
+                    navigator.clipboard?.writeText(link).catch(() => {});
+                    setProfileMsg("রেফারেল লিংক কপি হয়েছে! এখন বন্ধুদের শেয়ার করুন।");
+                  }}
+                  className="rounded-xl bg-[#E9C46A] px-4 py-2 text-xs font-extrabold text-[#162a33] hover:opacity-95"
+                >
+                  লিংক কপি করুন
+                </button>
+              </div>
+            </div>
+
             {/* Payment & Order History Card */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-[#111c22]">
               <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#264653] dark:text-white">

@@ -24,6 +24,7 @@ export const BUILTIN_FONTS: FontOption[] = [
   { id: "galada", label: "গালাদা (আর্টিস্টিক)", family: "Galada", weight: 400, group: "বাংলা" },
   { id: "mina-bold", label: "মিনা (জিওমেট্রিক বোল্ড)", family: "Mina", weight: 700, group: "বাংলা" },
   { id: "atma-bold", label: "আতমা (হ্যান্ডরাইটিং)", family: "Atma", weight: 700, group: "বাংলা" },
+  { id: "alkatra-bold", label: "আলকাতরা (ক্যালিগ্রাফি বোল্ড)", family: "Alkatra", weight: 700, group: "বাংলা" },
   { id: "playfair", label: "Playfair Display (Editorial)", family: "Playfair Display", weight: 700, group: "ইংরেজি" },
   { id: "oswald", label: "Oswald (Breaking Headline)", family: "Oswald", weight: 700, group: "ইংরেজি" },
   { id: "montserrat", label: "Montserrat (Bold Sans)", family: "Montserrat", weight: 800, group: "ইংরেজি" },
@@ -33,7 +34,7 @@ export const BUILTIN_FONTS: FontOption[] = [
 ];
 
 export const GOOGLE_FONTS_HREF =
-  "https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700&family=Atma:wght@600;700&family=Baloo+Da+2:wght@600;800&family=Galada&family=Hind+Siliguri:wght@400;500;600;700&family=Lora:wght@600;700&family=Mina:wght@400;700&family=Montserrat:wght@700;800&family=Noto+Sans+Bengali:wght@400;500;700;800&family=Noto+Serif+Bengali:wght@500;700;800&family=Oswald:wght@600;700&family=Outfit:wght@600;700&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@600;700&family=Tiro+Bangla:ital@0;1&display=swap";
+  "https://fonts.googleapis.com/css2?family=Alkatra:wght@600;700&family=Anek+Bangla:wght@500;700&family=Atma:wght@600;700&family=Baloo+Da+2:wght@600;800&family=Galada&family=Hind+Siliguri:wght@400;500;600;700&family=Lora:wght@600;700&family=Mina:wght@400;700&family=Montserrat:wght@700;800&family=Noto+Sans+Bengali:wght@400;500;700;800&family=Noto+Serif+Bengali:wght@500;700;800&family=Oswald:wght@600;700&family=Outfit:wght@600;700&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@600;700&family=Tiro+Bangla:ital@0;1&display=swap";
 
 const loadedCustomFonts = new Set<string>();
 

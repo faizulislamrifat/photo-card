@@ -41,6 +41,7 @@ export function Footer() {
               স্টুডিও টুলস
             </p>
             <ul className="space-y-2 text-xs font-medium text-white/80">
+              <li><Link href="/reel-maker" className="font-bold text-[#E9C46A] hover:underline">🔥 ৯:১৬ ভিডিও রিলস মেকার</Link></li>
               <li><Link href="/carousel" className="hover:text-[#E9C46A]">ক্যারোসেল মেকার</Link></li>
               <li><Link href="/batch" className="hover:text-[#E9C46A]">ব্যাচ কার্ড জেনারেটর</Link></li>
               <li><Link href="/brand-kit" className="hover:text-[#E9C46A]">ব্র্যান্ড কিট সেটআপ</Link></li>

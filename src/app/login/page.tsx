@@ -18,6 +18,69 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // In-app OTP Password Reset state
+  const [resetMode, setResetMode] = useState(false);
+  const [resetToken, setResetToken] = useState("");
+  const [otpPreview, setOtpPreview] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [resetMsg, setResetMsg] = useState("");
+
+  const handleRequestOtp = async () => {
+    setError("");
+    setResetMsg("");
+    if (!identifier.trim()) {
+      setError("আগে আপনার রেজিস্টার্ড মোবাইল নম্বর বা ইমেইল লিখুন।");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "request", identifier }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "OTP পাঠানো যায়নি।");
+        return;
+      }
+      setResetToken(data.resetToken);
+      setOtpPreview(data.otpPreview || "");
+      setResetMsg(data.message || "OTP তৈরি হয়েছে।");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleConfirmReset = async () => {
+    setError("");
+    setResetMsg("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "verify", resetToken, code: otpCode, newPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "রিসেট ব্যর্থ হয়েছে।");
+        return;
+      }
+      setResetMsg(data.message || "পাসওয়ার্ড পরিবর্তন হয়েছে!");
+      setPassword("");
+      setTimeout(() => {
+        setResetMode(false);
+        setResetToken("");
+        setOtpCode("");
+        setNewPassword("");
+      }, 1800);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -85,16 +148,17 @@ export default function LoginPage() {
                 <label className="text-xs font-bold text-[#264653] dark:text-slate-200">
                   পাসওয়ার্ড
                 </label>
-                <a
-                  href={getWhatsAppUrl(
-                    `আসসালামু আলাইকুম, আমি Photo Card-এর পাসওয়ার্ড ভুলে গেছি। আমার অ্যাকাউন্ট: ${identifier || "(মোবাইল/ইমেইল লিখুন)"} — দয়া করে পাসওয়ার্ড রিসেট করে দিন।`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetMode((v) => !v);
+                    setError("");
+                    setResetMsg("");
+                  }}
                   className="text-[11px] font-bold text-[#E76F51] hover:underline"
                 >
-                  পাসওয়ার্ড ভুলে গেছেন?
-                </a>
+                  {resetMode ? "লগইনে ফিরুন" : "পাসওয়ার্ড ভুলে গেছেন?"}
+                </button>
               </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#2A9D8F]" />
@@ -115,6 +179,63 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+
+            {resetMode && (
+              <div className="space-y-3 rounded-2xl border border-[#2A9D8F]/30 bg-[#2A9D8F]/5 p-4">
+                <p className="text-xs font-extrabold text-[#264653] dark:text-[#E9C46A]">
+                  🔐 ইন-অ্যাপ OTP পাসওয়ার্ড রিসেট
+                </p>
+                {!resetToken ? (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleRequestOtp}
+                    className="w-full rounded-xl bg-[#264653] py-2 text-xs font-bold text-[#E9C46A]"
+                  >
+                    {loading ? "চেক করা হচ্ছে..." : "৬ ডিজিটের ভেরিফিকেশন কোড নিন"}
+                  </button>
+                ) : (
+                  <div className="space-y-2.5">
+                    {otpPreview && (
+                      <p className="rounded-lg bg-[#E9C46A]/25 px-3 py-1.5 text-xs font-bold text-[#264653] dark:text-[#E9C46A]">
+                        আপনার ভেরিফিকেশন কোড: <span className="font-mono text-sm">{otpPreview}</span>
+                      </p>
+                    )}
+                    <input
+                      type="text"
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value)}
+                      placeholder="৬ ডিজিটের কোড লিখুন"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-white/15 dark:bg-[#0b1318]"
+                    />
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-white/15 dark:bg-[#0b1318]"
+                    />
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={handleConfirmReset}
+                      className="w-full rounded-xl bg-[#2A9D8F] py-2 text-xs font-extrabold text-white"
+                    >
+                      {loading ? "সেভ হচ্ছে..." : "নতুন পাসওয়ার্ড সেট করুন"}
+                    </button>
+                  </div>
+                )}
+                {resetMsg && <p className="text-xs font-bold text-[#2A9D8F]">{resetMsg}</p>}
+                <a
+                  href={getWhatsAppUrl(`পাসওয়ার্ড রিসেট সাহায্য: ${identifier}`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-[10px] font-semibold text-slate-500 hover:underline"
+                >
+                  অথবা হোয়াটসঅ্যাপ সাপোর্টে যোগাযোগ করুন →
+                </a>
+              </div>
+            )}
 
             {error && (
               <div className="rounded-xl bg-[#E76F51]/15 px-3.5 py-2.5 text-xs font-bold text-[#E76F51]">

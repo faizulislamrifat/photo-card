@@ -50,6 +50,7 @@ import { createDefaultLayers, createProjectFromTemplate, smartSuggestHeadline } 
 import { getTemplateBySlug } from "@/lib/templates";
 import { PLATFORM_SIZE_PRESETS, PLATFORM_TABS, type PlatformKey } from "@/lib/canvasPresets";
 import { generateId } from "@/lib/id";
+import { generateSocialCaption } from "@/lib/stickers";
 import type {
   CustomFontRecord,
   ExportFormat,
@@ -601,7 +602,19 @@ export function PhotoCardEditor({ slug, projectId }: Props) {
 
     const updated = incrementDownloadCount();
     setLicense(updated);
-    showToast(`HD ${fmt.toUpperCase()} ডাউনলোড হয়েছে!`);
+    if (typeof window !== "undefined" && localStorage.getItem("pc_auto_copy_caption") !== "0") {
+      const caption = generateSocialCaption({
+        headline: state.headline,
+        subheading: state.subheading,
+        category: effectiveTemplate.category,
+        websiteUrl: state.websiteUrl,
+        sourceUrl: state.sourceUrl,
+      });
+      navigator.clipboard?.writeText(caption).catch(() => {});
+      showToast(`HD ${fmt.toUpperCase()} ডাউনলোড ও ফেসবুক ক্যাপশন অটো-কপি হয়েছে!`);
+    } else {
+      showToast(`HD ${fmt.toUpperCase()} ডাউনলোড হয়েছে!`);
+    }
   };
 
   const startObjectDrag = (

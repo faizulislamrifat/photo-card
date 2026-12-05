@@ -512,6 +512,7 @@ const LAYOUT_VARIANTS: LayoutVariant[] = [
   { layout: "exclusive-royal-arch", bnLabel: "রয়েল আর্চ", width: 1200, height: 1200 },
   { layout: "exclusive-polaroid-editorial", bnLabel: "পোলারয়েড ফ্রেম", width: 1200, height: 1500 },
   { layout: "exclusive-tv-broadcast", bnLabel: "টিভি ব্রডকাস্ট", width: 1200, height: 1200 },
+  { layout: "exclusive-vs-poll", bnLabel: "VS পোল/বনাম", width: 1200, height: 1200, supportsSplitPhoto: true },
   { layout: "news-crimson-bottom", bnLabel: "বটম গ্র্যাডিয়েন্ট", width: 1200, height: 1200 },
   { layout: "news-black-minimal", bnLabel: "স্পটলাইট মিনিমাল", width: 1200, height: 1200 },
   { layout: "news-fullbleed", bnLabel: "ফুল-ব্লিড সিনেম্যাটিক", width: 1200, height: 1500 },

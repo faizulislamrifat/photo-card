@@ -3,6 +3,7 @@ import { GOOGLE_FONTS_HREF } from "@/lib/fonts";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import { PwaManager } from "@/components/PwaManager";
+import { ReferralTracker } from "@/components/ReferralTracker";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Photo Card — ৫ সেকেন্ডে বাংলা নিউজ ফটো কার্ড স্টুডিও",
     description:
-      "৭৪+ ভাইরাল টেমপ্লেট, অটো নিউজ লিংক ফেচ, ব্র্যান্ড কিট, ১-ক্লিক ব্যাকগ্রাউন্ড রিমুভার ও আল্ট্রা-HD ডাউনলোড।",
+      "১,০০০+ ইউনিক টেমপ্লেট, ৯:১৬ ভিডিও রিলস মেকার, অটো নিউজ লিংক ফেচ, ব্র্যান্ড কিট ও আল্ট্রা-HD ডাউনলোড।",
     type: "website",
     locale: "bn_BD",
     siteName: "Photo Card",
@@ -61,6 +62,7 @@ export default function RootLayout({
           <AuthProvider>
             {children}
             <PwaManager />
+            <ReferralTracker />
           </AuthProvider>
         </ThemeProvider>
       </body>

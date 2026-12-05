@@ -142,6 +142,7 @@ export async function deletePersonalTemplate(id: string): Promise<void> {
 }
 
 const LICENSE_STORAGE_KEY = "photo_card_license_v1";
+const REFERRAL_BONUS_KEY = "photo_card_ref_bonus_v1";
 
 export const DEFAULT_LICENSE: LicenseState = {
   key: null,
@@ -151,15 +152,32 @@ export const DEFAULT_LICENSE: LicenseState = {
   freeLimit: 3,
 };
 
+export function getReferralBonusDownloads(): number {
+  if (typeof window === "undefined") return 0;
+  const val = Number(localStorage.getItem(REFERRAL_BONUS_KEY) || "0");
+  return Number.isFinite(val) && val > 0 ? Math.min(15, val) : 0;
+}
+
+export function applyReferralCodeBonus(refCode: string): boolean {
+  if (typeof window === "undefined") return false;
+  const clean = refCode.trim().toUpperCase();
+  if (!clean || clean.length < 4) return false;
+  if (localStorage.getItem("photo_card_ref_used_v1")) return false;
+  localStorage.setItem("photo_card_ref_used_v1", clean);
+  localStorage.setItem(REFERRAL_BONUS_KEY, String(getReferralBonusDownloads() + 5));
+  return true;
+}
+
 export function getLicenseState(): LicenseState {
   if (typeof window === "undefined") return DEFAULT_LICENSE;
+  const effectiveFreeLimit = 3 + getReferralBonusDownloads();
   try {
     const raw = localStorage.getItem(LICENSE_STORAGE_KEY);
-    if (!raw) return DEFAULT_LICENSE;
+    if (!raw) return { ...DEFAULT_LICENSE, freeLimit: effectiveFreeLimit };
     const parsed = JSON.parse(raw);
-    return { ...DEFAULT_LICENSE, ...parsed, freeLimit: 3 };
+    return { ...DEFAULT_LICENSE, ...parsed, freeLimit: effectiveFreeLimit };
   } catch {
-    return DEFAULT_LICENSE;
+    return { ...DEFAULT_LICENSE, freeLimit: effectiveFreeLimit };
   }
 }
 

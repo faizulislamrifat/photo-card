@@ -2740,6 +2740,115 @@ export async function renderPhotoCardToCanvas(
       drawLogoOrWatermark(ctx, state, logoImg, w - pad, Math.round(36 * scale), scale * 0.9, state.colors.accent);
       ctx.restore();
     }
+  } else if (layout === "exclusive-vs-poll") {
+    // 7. Split-Screen VS / Poll Debate Card (Highest Facebook Comment Engagement!)
+    const splitTop = Math.round(h * 0.14);
+    const splitH = Math.round(h * 0.50);
+    const halfW = Math.round(w / 2);
+
+    if (layerVisible("mainImage")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("mainImage");
+      drawCoverImage(ctx, mainImg, 0, splitTop, halfW - 3, splitH, state.mainImageZoom, state.mainImageX, state.mainImageY, {
+        effect: state.portraitEffect,
+        rimColor: state.rimColor,
+        placeholderBg: state.colors.cardBg,
+        placeholderAccent: state.colors.accent,
+      });
+      ctx.restore();
+    }
+
+    if (layerVisible("secondImage")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("secondImage");
+      drawCoverImage(ctx, secondImg || mainImg, halfW + 3, splitTop, w - halfW - 3, splitH, state.secondImageZoom, state.secondImageX, state.secondImageY, {
+        effect: state.portraitEffect,
+        rimColor: state.rimColor,
+        placeholderBg: state.colors.secondaryBg,
+        placeholderAccent: state.colors.badgeBg,
+      });
+      ctx.restore();
+    }
+
+    // Center vertical neon divider + glowing VS badge
+    ctx.save();
+    ctx.fillStyle = state.colors.accent;
+    ctx.fillRect(halfW - Math.round(4 * scale), splitTop, Math.round(8 * scale), splitH);
+
+    const vsR = Math.round(52 * scale);
+    const vsY = splitTop + Math.round(splitH / 2);
+    ctx.beginPath();
+    ctx.arc(halfW, vsY, vsR, 0, Math.PI * 2);
+    ctx.fillStyle = state.colors.badgeBg;
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = Math.round(24 * scale);
+    ctx.fill();
+    ctx.lineWidth = Math.round(6 * scale);
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.stroke();
+
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `900 ${Math.round(42 * scale)}px "Hind Siliguri", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("VS", halfW, vsY + 2);
+    ctx.restore();
+
+    // Top bar with badge & logo
+    if (layerVisible("badge") && state.badgeText.trim()) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("badge");
+      drawBadgePill(ctx, state.badgeText, pad, Math.round(36 * scale), state.colors.badgeBg, state.colors.badgeText, scale);
+      ctx.restore();
+    }
+
+    if (layerVisible("logo")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("logo");
+      drawLogoOrWatermark(ctx, state, logoImg, w - pad, Math.round(36 * scale), scale * 0.85, state.colors.accent);
+      ctx.restore();
+    }
+
+    // Bottom Debate Headline Panel
+    const hlY = splitTop + splitH + Math.round(22 * scale);
+    if (layerVisible("headline")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("headline");
+      drawHighlightedTextBlock(
+        ctx,
+        state.headline,
+        highlightedSet,
+        {
+          x: pad,
+          y: hlY,
+          maxWidth: w - pad * 2,
+          maxHeight: h - hlY - Math.round(98 * scale),
+        },
+        {
+          fontFamily: state.fontFamily,
+          baseFontSize: Math.round(52 * scale),
+          fontSizePct: state.fontSizePct,
+          lineSpacingPct: state.lineSpacingPct,
+          lineMode: state.lineMode,
+          alignH: "center",
+          alignV: "middle",
+          textColor: state.colors.textColor,
+          highlightColor: state.colors.highlightColor,
+          shadow: true,
+          offsetX: state.headlineX,
+          offsetY: state.headlineY,
+        }
+      );
+      ctx.restore();
+    }
+
+    if (layerVisible("footer")) {
+      ctx.save();
+      ctx.globalAlpha = layerAlpha("footer");
+      drawFooterBar(ctx, state, w, h, Math.round(74 * scale), scale);
+      ctx.restore();
+    }
   }
 
   // ==================== 3. CUSTOM PNG FRAME OVERLAY ====================

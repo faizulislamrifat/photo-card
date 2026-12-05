@@ -16,6 +16,8 @@ import {
   KeyRound,
   Loader2,
   Lock,
+  Mic,
+  MicOff,
   Plus,
   RotateCcw,
   Search,
@@ -35,6 +37,11 @@ import {
   type SavedPersonalTemplate,
 } from "@/lib/db";
 import { EDITOR_STICKERS, generateSocialCaption } from "@/lib/stickers";
+import {
+  getBanglaCalendarDate,
+  getGregorianBanglaDate,
+  getHijriBanglaDate,
+} from "@/lib/bengaliDate";
 import { createDefaultLayers, getTodayBanglaDate, smartSuggestHeadline } from "@/lib/projectFactory";
 import { removeImageBackground } from "@/lib/bgRemover";
 import { TemplatePreviewCanvas } from "@/components/TemplatePreviewCanvas";
@@ -143,6 +150,71 @@ export function EditorPanels({
   const [myTemplates, setMyTemplates] = useState<SavedPersonalTemplate[]>([]);
   const [myTplName, setMyTplName] = useState("");
   const [captionCopied, setCaptionCopied] = useState(false);
+  const [captionStyle, setCaptionStyle] = useState<"breaking" | "poll" | "short">("breaking");
+  const [autoCopyCaption, setAutoCopyCaption] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("pc_auto_copy_caption") !== "0";
+  });
+  const [listeningVoice, setListeningVoice] = useState(false);
+
+  const toggleVoiceInput = () => {
+    if (typeof window === "undefined") return;
+    const w = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+    };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) {
+      alert("ভয়েস টাইপের জন্য Chrome বা Edge ব্রাউজার ব্যবহার করুন।");
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "bn-BD";
+    rec.interimResults = false;
+    setListeningVoice(true);
+    rec.onresult = (ev) => {
+      const spoken = ev.results?.[0]?.[0]?.transcript?.trim();
+      if (spoken) {
+        updateState((p) => ({ ...p, headline: spoken }));
+      }
+    };
+    rec.onerror = () => setListeningVoice(false);
+    rec.onend = () => setListeningVoice(false);
+    rec.start();
+  };
+
+  const buildStyledCaption = () => {
+    const base = generateSocialCaption({
+      headline: state.headline,
+      subheading: state.subheading,
+      category: template.category,
+      websiteUrl: state.websiteUrl,
+      sourceUrl: state.sourceUrl,
+    });
+    if (captionStyle === "poll") {
+      return `🤔 আপনার মতামত কী?\n\n${state.headline}\n\n👇 কমেন্টে আপনার মতামত জানান ও বন্ধুদের সাথে শেয়ার করুন!\n🌐 ${state.websiteUrl || "www.photocardnews.com"}\n\n#মতামত #বাংলাদেশ #${template.category.replace(/\s+/g, "")} #PhotoCard`;
+    }
+    if (captionStyle === "short") {
+      return `⚡ ${state.headline}\n\n🔗 বিস্তারিত কমেন্টে | #${template.category.replace(/\s+/g, "")} #BanglaNews`;
+    }
+    return base;
+  };
 
   useEffect(() => {
     listPersonalTemplates().then(setMyTemplates).catch(() => {});
@@ -265,7 +337,21 @@ export function EditorPanels({
             <label className="text-xs font-bold text-[#264653] dark:text-[#E9C46A]">
               মূল শিরোনাম / উক্তি
             </label>
-            <button
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleVoiceInput}
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold transition ${
+                  listeningVoice
+                    ? "animate-pulse bg-[#E76F51] text-white"
+                    : "bg-[#264653]/10 text-[#264653] hover:bg-[#264653]/20 dark:bg-white/10 dark:text-slate-200"
+                }`}
+                title="মাইকে বাংলায় বলুন — অটোমেটিক শিরোনাম টাইপ হবে"
+              >
+                {listeningVoice ? <MicOff className="h-3 w-3" /> : <Mic className="h-3 w-3" />}
+                {listeningVoice ? "শুনছি..." : "ভয়েস"}
+              </button>
+              <button
               type="button"
               disabled={aiLoading}
               onClick={async () => {
@@ -301,6 +387,7 @@ export function EditorPanels({
               {aiLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Wand2 className="h-3 w-3" />}
               AI হেডলাইন
             </button>
+            </div>
           </div>
           <textarea
             rows={3}
@@ -462,18 +549,32 @@ export function EditorPanels({
               <label className="text-xs font-bold text-[#264653] dark:text-slate-200">
                 ক্যাটাগরি ব্যাজ / তারিখ
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
-                  onClick={() => updateState((p) => ({ ...p, badgeText: getTodayBanglaDate() }))}
-                  className="text-[11px] font-semibold text-[#2A9D8F] hover:underline"
+                  onClick={() => updateState((p) => ({ ...p, badgeText: getBanglaCalendarDate() }))}
+                  className="rounded bg-[#2A9D8F]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#2A9D8F] hover:bg-[#2A9D8F]/25"
                 >
-                  আজকের তারিখ
+                  বাংলা সন
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateState((p) => ({ ...p, badgeText: getGregorianBanglaDate() }))}
+                  className="rounded bg-[#264653]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#264653] dark:bg-white/10 dark:text-slate-200"
+                >
+                  ইংরেজি
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateState((p) => ({ ...p, badgeText: getHijriBanglaDate() }))}
+                  className="rounded bg-[#E9C46A]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#9A6B16] dark:text-[#E9C46A]"
+                >
+                  হিজরি
                 </button>
                 <button
                   type="button"
                   onClick={() => updateState((p) => ({ ...p, badgeText: "" }))}
-                  className="text-[11px] font-semibold text-[#E76F51] hover:underline"
+                  className="text-[10px] font-semibold text-[#E76F51] hover:underline"
                 >
                   মুছুন
                 </button>
@@ -1956,23 +2057,16 @@ export function EditorPanels({
         </div>
       )}
 
-      {/* Auto Facebook Caption & Hashtags Generator */}
+      {/* Auto Facebook Caption & Hashtags Generator (3 Viral Styles + Auto-Copy) */}
       <div className="space-y-2 rounded-xl border border-[#264653]/15 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-extrabold text-[#264653] dark:text-[#E9C46A]">
-            অটো ফেসবুক ক্যাপশন ও হ্যাশট্যাগ
+            ভাইরাল ফেসবুক ক্যাপশন (৩ স্টাইল)
           </span>
           <button
             type="button"
             onClick={() => {
-              const cap = generateSocialCaption({
-                headline: state.headline,
-                subheading: state.subheading,
-                category: template.category,
-                websiteUrl: state.websiteUrl,
-                sourceUrl: state.sourceUrl,
-              });
-              navigator.clipboard?.writeText(cap).catch(() => {});
+              navigator.clipboard?.writeText(buildStyledCaption()).catch(() => {});
               setCaptionCopied(true);
               setTimeout(() => setCaptionCopied(false), 2000);
             }}
@@ -1982,15 +2076,46 @@ export function EditorPanels({
             {captionCopied ? "কপি হয়েছে" : "কপি করুন"}
           </button>
         </div>
+        <div className="flex gap-1">
+          {(
+            [
+              { id: "breaking", label: "ব্রেকিং" },
+              { id: "poll", label: "প্রশ্ন/পোল" },
+              { id: "short", label: "সংক্ষিপ্ত" },
+            ] as const
+          ).map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setCaptionStyle(s.id)}
+              className={`flex-1 rounded-lg py-1 text-[10px] font-bold transition ${
+                captionStyle === s.id
+                  ? "bg-[#264653] text-[#E9C46A]"
+                  : "bg-white text-slate-600 dark:bg-[#0d1b21] dark:text-slate-300"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
         <pre className="max-h-28 overflow-y-auto whitespace-pre-wrap rounded-lg bg-white p-2 font-sans text-[11px] leading-relaxed text-slate-700 dark:bg-[#0d1b21] dark:text-slate-300">
-          {generateSocialCaption({
-            headline: state.headline,
-            subheading: state.subheading,
-            category: template.category,
-            websiteUrl: state.websiteUrl,
-            sourceUrl: state.sourceUrl,
-          })}
+          {buildStyledCaption()}
         </pre>
+        <label className="flex cursor-pointer items-center gap-2 pt-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+          <input
+            type="checkbox"
+            checked={autoCopyCaption}
+            onChange={(e) => {
+              const v = e.target.checked;
+              setAutoCopyCaption(v);
+              if (typeof window !== "undefined") {
+                localStorage.setItem("pc_auto_copy_caption", v ? "1" : "0");
+              }
+            }}
+            className="accent-[#2A9D8F]"
+          />
+          ডাউনলোডের সাথে ক্যাপশন অটো-কপি করুন
+        </label>
       </div>
     </div>
   );

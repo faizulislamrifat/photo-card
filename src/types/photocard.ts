@@ -46,7 +46,8 @@ export type TemplateLayoutKind =
   | "exclusive-diagonal-slash"
   | "exclusive-royal-arch"
   | "exclusive-polaroid-editorial"
-  | "exclusive-tv-broadcast";
+  | "exclusive-tv-broadcast"
+  | "exclusive-vs-poll";
 
 export type PortraitEffect = "normal" | "bw" | "neon-rim" | "duotone";
 export type LogoShape = "original" | "square" | "rounded" | "circle" | "pill";

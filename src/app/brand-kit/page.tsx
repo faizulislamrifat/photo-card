@@ -16,7 +16,53 @@ export default function BrandKitPage() {
   const [kit, setKit] = useState<BrandKit>(DEFAULT_BRAND_KIT);
   const [savedMsg, setSavedMsg] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
+  const [teamCodeInput, setTeamCodeInput] = useState("");
+  const [teamMsg, setTeamMsg] = useState("");
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+
+  const copyTeamSyncCode = () => {
+    const payload = {
+      portalName: kit.portalName,
+      websiteUrl: kit.websiteUrl,
+      footerCta: kit.footerCta,
+      logoShape: kit.logoShape,
+      logoBadge: kit.logoBadge,
+      defaultFont: kit.defaultFont,
+      primaryColor: kit.primaryColor,
+      accentColor: kit.accentColor,
+      highlightColor: kit.highlightColor,
+    };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    navigator.clipboard?.writeText(`PCTEAM:${encoded}`).catch(() => {});
+    setTeamMsg("টীম সিঙ্ক কোড কপি হয়েছে! আপনার নিউজরুমের অন্য এডিটরদের পাঠিয়ে দিন।");
+    setTimeout(() => setTeamMsg(""), 4000);
+  };
+
+  const importTeamSyncCode = async () => {
+    try {
+      const raw = teamCodeInput.trim().replace(/^PCTEAM:/i, "");
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+      const merged: BrandKit = {
+        ...kit,
+        portalName: String(parsed.portalName || kit.portalName),
+        websiteUrl: String(parsed.websiteUrl || kit.websiteUrl),
+        footerCta: String(parsed.footerCta || kit.footerCta),
+        logoShape: parsed.logoShape || kit.logoShape,
+        logoBadge: parsed.logoBadge || kit.logoBadge,
+        defaultFont: String(parsed.defaultFont || kit.defaultFont),
+        primaryColor: String(parsed.primaryColor || kit.primaryColor),
+        accentColor: String(parsed.accentColor || kit.accentColor),
+        highlightColor: String(parsed.highlightColor || kit.highlightColor),
+      };
+      setKit(merged);
+      await saveBrandKit(merged);
+      setTeamCodeInput("");
+      setTeamMsg("টীম ব্র্যান্ড কিট সফলভাবে ইমপোর্ট ও সেভ হয়েছে!");
+      setTimeout(() => setTeamMsg(""), 4000);
+    } catch {
+      setTeamMsg("সঠিক টীম সিঙ্ক কোড নয়।");
+    }
+  };
 
   useEffect(() => {
     getBrandKit().then(setKit);
@@ -248,6 +294,42 @@ export default function BrandKitPage() {
                   colors: { ...TEMPLATES[0].colors, highlightColor: kit.highlightColor },
                 }}
               />
+            </div>
+
+            {/* Team / Newsroom Brand Sync Code */}
+            <div className="mt-5 space-y-2.5 rounded-xl border border-[#2A9D8F]/25 bg-[#2A9D8F]/5 p-4">
+              <p className="text-xs font-extrabold text-[#264653] dark:text-[#E9C46A]">
+                🏢 টীম / নিউজরুম ব্র্যান্ড সিঙ্ক (৫ জন এডিটর)
+              </p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                এক ক্লিকে আপনার পোর্টালের কালার, ফন্ট ও নাম কোড হিসেবে কপি করে টিমের অন্য এডিটরদের দিন।
+              </p>
+              <button
+                type="button"
+                onClick={copyTeamSyncCode}
+                className="w-full rounded-xl bg-[#264653] py-2 text-xs font-bold text-[#E9C46A] hover:opacity-95"
+              >
+                টীম সিঙ্ক কোড কপি করুন
+              </button>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={teamCodeInput}
+                  onChange={(e) => setTeamCodeInput(e.target.value)}
+                  placeholder="PCTEAM:... কোড এখানে পেস্ট করুন"
+                  className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] dark:border-white/15 dark:bg-[#0d1b21]"
+                />
+                <button
+                  type="button"
+                  onClick={importTeamSyncCode}
+                  className="rounded-lg bg-[#2A9D8F] px-3 py-1.5 text-[11px] font-bold text-white"
+                >
+                  ইমপোর্ট
+                </button>
+              </div>
+              {teamMsg && (
+                <p className="text-[11px] font-bold text-[#2A9D8F]">{teamMsg}</p>
+              )}
             </div>
           </div>
         </div>

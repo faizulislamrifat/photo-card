@@ -704,6 +704,47 @@ export async function getUserById(id: string): Promise<UserRecord | null> {
   return store.users.find((u) => u.id === id) ?? null;
 }
 
+export async function findUserByIdentifier(identifier: string): Promise<UserRecord | null> {
+  const idNorm = normalizeIdentifier(identifier);
+  if (!idNorm) return null;
+  if (isSupabaseConfigured()) {
+    const rows = await supabaseRest<DbUserRow[]>("pc_users", {
+      query: `identifier=eq.${encodeURIComponent(idNorm)}&limit=1`,
+    });
+    return rows && rows[0] ? fromDbUser(rows[0]) : null;
+  }
+  const store = ensureLocalStore();
+  return store.users.find((u) => u.identifier === idNorm) ?? null;
+}
+
+export async function forceSetUserPassword(
+  userId: string,
+  newPassword: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!newPassword || newPassword.length < 6) {
+    return { ok: false, error: "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।" };
+  }
+  const newSalt = crypto.randomBytes(16).toString("hex");
+  const newHash = hashPassword(newPassword, newSalt);
+
+  if (isSupabaseConfigured()) {
+    await supabaseRest("pc_users", {
+      method: "PATCH",
+      query: `id=eq.${encodeURIComponent(userId)}`,
+      body: { salt: newSalt, password_hash: newHash },
+    });
+    return { ok: true };
+  }
+
+  const store = ensureLocalStore();
+  const local = store.users.find((u) => u.id === userId);
+  if (!local) return { ok: false, error: "ইউজার পাওয়া যায়নি।" };
+  local.salt = newSalt;
+  local.passwordHash = newHash;
+  writeLocalStore(store);
+  return { ok: true };
+}
+
 export async function attachLicenseToUser(
   userId: string,
   plan: PlanType,

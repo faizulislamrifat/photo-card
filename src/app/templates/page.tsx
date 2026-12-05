@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { Eye, Pencil, Search, Sparkles, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Eye, Film, Palette, Pencil, Search, Sparkles, X } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { TemplatePreviewCanvas } from "@/components/TemplatePreviewCanvas";
+import { getBrandKit } from "@/lib/db";
 import { TEMPLATE_CATEGORIES, TEMPLATES } from "@/lib/templates";
 import { PLATFORM_SIZE_PRESETS, PLATFORM_TABS, type PlatformKey } from "@/lib/canvasPresets";
 import { generateId } from "@/lib/id";
@@ -21,6 +23,30 @@ export default function TemplatesPage() {
   const [sortBy, setSortBy] = useState<"popular" | "name">("popular");
   const [exclusiveOnly, setExclusiveOnly] = useState(false);
   const [visibleCount, setVisibleCount] = useState(24);
+  const [brandPreviewOn, setBrandPreviewOn] = useState(false);
+  const [brandPortalName, setBrandPortalName] = useState("");
+  const [brandLogo, setBrandLogo] = useState("");
+  const [brandWebsite, setBrandWebsite] = useState("");
+
+  useEffect(() => {
+    getBrandKit()
+      .then((kit) => {
+        if (!kit) return;
+        setBrandPortalName(kit.portalName || "");
+        setBrandLogo(kit.logoImage || "");
+        setBrandWebsite(kit.websiteUrl || "");
+      })
+      .catch(() => {});
+  }, []);
+
+  const brandOverrides = useMemo(() => {
+    if (!brandPreviewOn) return undefined;
+    return {
+      ...(brandPortalName.trim() ? { portalName: brandPortalName.trim() } : {}),
+      ...(brandWebsite.trim() ? { websiteUrl: brandWebsite.trim() } : {}),
+      ...(brandLogo ? { logoImage: brandLogo } : {}),
+    };
+  }, [brandPreviewOn, brandPortalName, brandWebsite, brandLogo]);
 
   // Preview Modal
   const [previewTpl, setPreviewTpl] = useState<TemplateDefinition | null>(null);
@@ -123,6 +149,28 @@ export default function TemplatesPage() {
 
             <button
               type="button"
+              onClick={() => setBrandPreviewOn((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+                brandPreviewOn
+                  ? "bg-[#E9C46A] text-[#162a33] shadow-xs"
+                  : "border border-[#264653]/15 bg-white text-[#264653] hover:bg-[#E9C46A]/15 dark:border-white/15 dark:bg-[#13262f] dark:text-slate-200"
+              }`}
+              title="১,০০০ টেমপ্লেটে আপনার নিজের পেজের নাম ও লোগো দেখুন"
+            >
+              <Palette className="h-3.5 w-3.5" />
+              আমার ব্র্যান্ড প্রিভিউ
+            </button>
+
+            <Link
+              href="/reel-maker"
+              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#E76F51] to-[#F4A261] px-3 py-2 text-xs font-extrabold text-white shadow-xs hover:opacity-95"
+            >
+              <Film className="h-3.5 w-3.5" />
+              ৯:১৬ রিলস মেকার
+            </Link>
+
+            <button
+              type="button"
               onClick={() => {
                 setExclusiveOnly((v) => !v);
                 setVisibleCount(24);
@@ -160,6 +208,28 @@ export default function TemplatesPage() {
             </select>
           </div>
         </div>
+
+        {/* Live Brand Preview Quick Bar */}
+        {brandPreviewOn && (
+          <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-[#E9C46A]/50 bg-[#E9C46A]/10 px-4 py-3">
+            <span className="text-xs font-extrabold text-[#264653] dark:text-[#E9C46A]">
+              ✨ অটো ব্র্যান্ড প্রিভিউ চালু:
+            </span>
+            <input
+              type="text"
+              value={brandPortalName}
+              onChange={(e) => setBrandPortalName(e.target.value)}
+              placeholder="আপনার পেজের নাম লিখুন..."
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#264653] dark:border-white/15 dark:bg-[#13262f] dark:text-white"
+            />
+            <Link
+              href="/brand-kit"
+              className="text-xs font-bold text-[#2A9D8F] hover:underline"
+            >
+              লোগো সেট করুন →
+            </Link>
+          </div>
+        )}
 
         {/* Category Pills */}
         <div className="mb-6 flex flex-wrap gap-2">
@@ -201,6 +271,7 @@ export default function TemplatesPage() {
                 >
                   <TemplatePreviewCanvas
                     template={tpl}
+                    overrides={brandOverrides}
                     className={
                       tpl.width === tpl.height
                         ? "h-full w-full object-cover"
