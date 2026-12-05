@@ -4,15 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  BookOpen,
   FolderKanban,
-  Layers,
   LayoutGrid,
   LogIn,
   LogOut,
   Menu,
   Moon,
-  Palette,
   Sparkles,
   Sun,
   User,
@@ -26,9 +23,6 @@ const NAV_LINKS = [
   { href: "/", label: "হোম" },
   { href: "/templates", label: "টেমপ্লেট", icon: LayoutGrid },
   { href: "/news-feed", label: "ট্রেন্ডিং নিউজ" },
-  { href: "/carousel", label: "ক্যারোসেল" },
-  { href: "/batch", label: "ব্যাচ কার্ড", icon: Layers },
-  { href: "/brand-kit", label: "ব্র্যান্ড কিট", icon: Palette },
   { href: "/my-work", label: "আমার কাজ", icon: FolderKanban },
   { href: "/download-app", label: "অ্যাপ", icon: Sparkles },
 ];
