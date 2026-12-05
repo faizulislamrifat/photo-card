@@ -53,7 +53,12 @@ export default function NewsFeedPage() {
 
   const makeCardFromNews = (item: NewsFeedItem) => {
     const id = generateId();
-    router.push(`/editor/${selectedSlug}/${id}?url=${encodeURIComponent(item.link)}`);
+    const qs = new URLSearchParams();
+    qs.set("url", item.link);
+    if (item.title) qs.set("title", item.title);
+    if (item.source) qs.set("source", item.source);
+    if (item.image) qs.set("img", item.image);
+    router.push(`/editor/${selectedSlug}/${id}?${qs.toString()}`);
   };
 
   return (

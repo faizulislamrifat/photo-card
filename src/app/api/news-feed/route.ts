@@ -6,6 +6,7 @@ export interface NewsFeedItem {
   link: string;
   source: string;
   pubDate: string;
+  image?: string;
 }
 
 const TOPIC_QUERIES: Record<string, string> = {
@@ -63,13 +64,28 @@ export async function GET(request: Request) {
       $("item")
         .slice(0, 18)
         .each((_, el) => {
-          const title = $(el).find("title").text().trim();
+          const rawTitle = $(el).find("title").text().trim();
           const link = $(el).find("link").text().trim();
           const pubDate = $(el).find("pubDate").text().trim();
           const source = $(el).find("source").text().trim() || feed.name;
+          // Strip Google News trailing " - SourceName" suffix for cleaner Bengali headlines
+          const title =
+            source && rawTitle.endsWith(` - ${source}`)
+              ? rawTitle.slice(0, -(source.length + 3)).trim()
+              : rawTitle;
+          const mediaThumb =
+            $(el).find("media\\:thumbnail").attr("url") ||
+            $(el).find("enclosure").attr("url") ||
+            "";
           if (title && link && !seen.has(title)) {
             seen.add(title);
-            items.push({ title, link, source, pubDate });
+            items.push({
+              title,
+              link,
+              source,
+              pubDate,
+              ...(mediaThumb ? { image: mediaThumb } : {}),
+            });
           }
         });
     } catch {

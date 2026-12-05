@@ -224,18 +224,27 @@ export function PhotoCardEditor({ slug, projectId }: Props) {
           showToast(data.error || "নিউজ লিংক ফেচ করা যায়নি।");
           return;
         }
-        const suggested = smartSuggestHeadline(data.title || "");
+        const hasTitle = Boolean(data.title && data.title.trim());
+        const suggested = hasTitle ? smartSuggestHeadline(data.title) : null;
         updateState((prev) => ({
           ...prev,
-          sourceUrl: data.url,
-          name: data.title ? data.title.slice(0, 42) : prev.name,
-          headline: suggested.shortHeadline || prev.headline,
-          highlightedWords: suggested.suggestedHighlights,
+          sourceUrl: data.url || prev.sourceUrl,
+          name: hasTitle ? data.title.slice(0, 42) : prev.name,
+          headline: suggested?.shortHeadline || prev.headline,
+          highlightedWords: suggested ? suggested.suggestedHighlights : prev.highlightedWords,
           mainImage: data.proxiedImage || prev.mainImage,
-          websiteUrl: data.domain || prev.websiteUrl,
-          portalName: data.siteName || prev.portalName,
+          websiteUrl:
+            data.domain && data.domain !== "news.google.com" ? data.domain : prev.websiteUrl,
+          portalName:
+            data.siteName && data.siteName.toLowerCase() !== "google news"
+              ? data.siteName
+              : prev.portalName,
         }));
-        showToast("নিউজের শিরোনাম ও ছবি লোড হয়েছে!");
+        showToast(
+          data.proxiedImage
+            ? "নিউজের শিরোনাম ও ছবি লোড হয়েছে!"
+            : "নিউজের শিরোনাম লোড হয়েছে! (পছন্দমতো ছবি আপলোড করে নিন)"
+        );
       } catch {
         showToast("লিংক ফেচ করতে সমস্যা হয়েছে।");
       } finally {
@@ -267,11 +276,24 @@ export function PhotoCardEditor({ slug, projectId }: Props) {
         const kit = await getBrandKit();
         const badgeParam = searchParams.get("badge");
         const footerParam = searchParams.get("footer");
+        const titleParam = searchParams.get("title");
+        const sourceParam = searchParams.get("source");
+        const imgParam = searchParams.get("img");
         const wParam = Number(searchParams.get("w"));
         const hParam = Number(searchParams.get("h"));
+        const suggestedFromParam = titleParam ? smartSuggestHeadline(titleParam) : null;
         const initial = createProjectFromTemplate(tpl, projectId, kit, {
           ...(badgeParam ? { badgeText: badgeParam } : {}),
           ...(footerParam ? { footerCta: footerParam } : {}),
+          ...(suggestedFromParam
+            ? {
+                name: titleParam!.slice(0, 42),
+                headline: suggestedFromParam.shortHeadline,
+                highlightedWords: suggestedFromParam.suggestedHighlights,
+              }
+            : {}),
+          ...(sourceParam ? { portalName: sourceParam } : {}),
+          ...(imgParam ? { mainImage: `/api/image-proxy?url=${encodeURIComponent(imgParam)}` } : {}),
           ...(wParam >= 300 && wParam <= 3000 ? { customWidth: wParam } : {}),
           ...(hParam >= 300 && hParam <= 3000 ? { customHeight: hParam } : {}),
         });
