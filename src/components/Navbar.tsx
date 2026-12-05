@@ -30,7 +30,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const { dark, toggleDark } = useTheme();
-  const { user, logout } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -78,7 +78,9 @@ export function Navbar() {
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
-          {user ? (
+          {authLoading ? (
+            <div className="hidden h-8 w-20 animate-pulse rounded-xl bg-[#264653]/10 sm:block dark:bg-white/10" />
+          ) : user ? (
             <div className="hidden items-center gap-1 rounded-xl border border-[#2A9D8F]/30 bg-[#2A9D8F]/10 py-1 pl-1.5 pr-1.5 sm:flex">
               <Link
                 href="/profile"

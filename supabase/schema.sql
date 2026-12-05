@@ -65,3 +65,10 @@ alter table public.pc_users enable row level security;
 alter table public.pc_licenses enable row level security;
 alter table public.pc_payment_orders enable row level security;
 alter table public.pc_coupons enable row level security;
+
+-- Grant full server-side privileges to service_role (required on modern Supabase projects)
+grant usage on schema public to service_role;
+grant all on table public.pc_users to service_role;
+grant all on table public.pc_licenses to service_role;
+grant all on table public.pc_payment_orders to service_role;
+grant all on table public.pc_coupons to service_role;

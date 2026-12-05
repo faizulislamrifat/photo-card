@@ -119,7 +119,7 @@ export default function ReelMakerPage() {
       .then((kit) => {
         if (!kit) return;
         if (kit.websiteUrl) setWebsite(kit.websiteUrl.replace(/^https?:\/\//, ""));
-        if (kit.portalName) setBrandShort(kit.portalName.slice(0, 14));
+        if (kit.portalName) setBrandShort(kit.portalName.slice(0, 28));
         if (kit.logoImage) {
           const lImg = new Image();
           lImg.src = kit.logoImage;
@@ -632,7 +632,7 @@ export default function ReelMakerPage() {
             {/* Quote & Speaker */}
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-600 dark:text-slate-300">
-                উক্তি / মূল শিরোনাম (হলুদ-গোল্ডেন রঙে দেখাবে)
+                উক্তি / মূল শিরোনাম (থিমের অ্যাকসেন্ট রঙে দেখাবে)
               </label>
               <textarea
                 rows={3}
