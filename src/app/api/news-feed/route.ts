@@ -8,18 +8,48 @@ export interface NewsFeedItem {
   pubDate: string;
 }
 
-const RSS_FEEDS = [
-  { name: "BBC বাংলা", url: "https://feeds.bbci.co.uk/bengali/rss.xml" },
-  { name: "Google News বাংলা", url: "https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn" },
-];
+const TOPIC_QUERIES: Record<string, string> = {
+  latest: "",
+  national: "বাংলাদেশ জাতীয়",
+  sports: "ক্রিকেট ফুটবল খেলাধুলা বাংলাদেশ",
+  tech: "প্রযুক্তি এআই স্মার্টফোন বাংলাদেশ",
+  economy: "অর্থনীতি শেয়ারবাজার ব্যাংক বাংলাদেশ",
+  international: "আন্তর্জাতিক বিশ্ব সংবাদ",
+  entertainment: "বিনোদন সিনেমা নাটক বাংলাদেশ",
+};
 
-export async function GET() {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const category = searchParams.get("category") || "latest";
+  const customQuery = (searchParams.get("q") || "").trim();
+
+  const feeds: { name: string; url: string }[] = [];
+
+  if (customQuery) {
+    feeds.push({
+      name: "Google News বাংলা",
+      url: `https://news.google.com/rss/search?q=${encodeURIComponent(customQuery)}&hl=bn&gl=BD&ceid=BD:bn`,
+    });
+  } else if (category === "latest") {
+    feeds.push(
+      { name: "BBC বাংলা", url: "https://feeds.bbci.co.uk/bengali/rss.xml" },
+      { name: "Google News বাংলা", url: "https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn" }
+    );
+  } else {
+    const q = TOPIC_QUERIES[category] || "বাংলাদেশ";
+    feeds.push({
+      name: "Google News বাংলা",
+      url: `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=bn&gl=BD&ceid=BD:bn`,
+    });
+  }
+
   const items: NewsFeedItem[] = [];
+  const seen = new Set<string>();
 
-  for (const feed of RSS_FEEDS) {
+  for (const feed of feeds) {
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 7000);
+      const timeout = setTimeout(() => controller.abort(), 7500);
       const res = await fetch(feed.url, {
         signal: controller.signal,
         headers: { "User-Agent": "Mozilla/5.0 (compatible; PhotoCardFeed/1.0)" },
@@ -31,18 +61,19 @@ export async function GET() {
       const xml = await res.text();
       const $ = cheerio.load(xml, { xmlMode: true });
       $("item")
-        .slice(0, 12)
+        .slice(0, 18)
         .each((_, el) => {
           const title = $(el).find("title").text().trim();
           const link = $(el).find("link").text().trim();
           const pubDate = $(el).find("pubDate").text().trim();
           const source = $(el).find("source").text().trim() || feed.name;
-          if (title && link) {
+          if (title && link && !seen.has(title)) {
+            seen.add(title);
             items.push({ title, link, source, pubDate });
           }
         });
     } catch {
-      // Continue to next feed
+      // Continue
     }
   }
 

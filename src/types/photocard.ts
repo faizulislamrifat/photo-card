@@ -191,6 +191,10 @@ export interface PhotoCardState {
   speakerScale?: number; // 60 - 180
   portraitEffect: PortraitEffect;
   rimColor: string;
+  imgBrightness?: number; // 50 - 160 (default 100)
+  imgContrast?: number; // 50 - 160 (default 100)
+  imgSaturate?: number; // 0 - 200 (default 100)
+  imgBlur?: number; // 0 - 12 (default 0)
 
   secondImage: string;
   secondImageZoom: number;

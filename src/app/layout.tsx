@@ -6,9 +6,23 @@ import { PwaManager } from "@/components/PwaManager";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://photo-card-swart.vercel.app"),
   title: "Photo Card — ৫ সেকেন্ডে বাংলা নিউজ ফটো কার্ড স্টুডিও",
   description:
     "যেকোনো নিউজ লিংক পেস্ট করে ৫ সেকেন্ডে প্রফেশনাল বাংলা ও ইংরেজি ফটো কার্ড, কোট কার্ড, প্রশ্নোত্তর ও ইউটিউব থাম্বনেইল তৈরি করুন।",
+  openGraph: {
+    title: "Photo Card — ৫ সেকেন্ডে বাংলা নিউজ ফটো কার্ড স্টুডিও",
+    description:
+      "৭৪+ ভাইরাল টেমপ্লেট, অটো নিউজ লিংক ফেচ, ব্র্যান্ড কিট, ১-ক্লিক ব্যাকগ্রাউন্ড রিমুভার ও আল্ট্রা-HD ডাউনলোড।",
+    type: "website",
+    locale: "bn_BD",
+    siteName: "Photo Card",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Photo Card — বাংলা নিউজ ফটো কার্ড স্টুডিও",
+    description: "নিউজ লিংক দিন, ৫ সেকেন্ডে প্রফেশনাল ফটো কার্ড বানান।",
+  },
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",

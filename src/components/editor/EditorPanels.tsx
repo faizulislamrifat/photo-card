@@ -1309,6 +1309,76 @@ export function EditorPanels({
           )}
         </div>
 
+        {/* Image Filters: Brightness, Contrast, Saturation, Blur */}
+        <div className="space-y-2 rounded-xl bg-slate-50 p-3 dark:bg-white/5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#264653] dark:text-[#E9C46A]">
+              ছবির কালার ও ফিল্টার
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                updateState((p) => ({
+                  ...p,
+                  imgBrightness: 100,
+                  imgContrast: 100,
+                  imgSaturate: 100,
+                  imgBlur: 0,
+                }))
+              }
+              className="text-[10px] font-bold text-[#E76F51] hover:underline"
+            >
+              রিসেট
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="text-[11px]">
+              আলো ({state.imgBrightness ?? 100}%)
+              <input
+                type="range"
+                min={50}
+                max={160}
+                value={state.imgBrightness ?? 100}
+                onChange={(e) => updateState((p) => ({ ...p, imgBrightness: Number(e.target.value) }))}
+                className="mt-1 h-1.5 w-full accent-[#2A9D8F]"
+              />
+            </label>
+            <label className="text-[11px]">
+              কনট্রাস্ট ({state.imgContrast ?? 100}%)
+              <input
+                type="range"
+                min={50}
+                max={160}
+                value={state.imgContrast ?? 100}
+                onChange={(e) => updateState((p) => ({ ...p, imgContrast: Number(e.target.value) }))}
+                className="mt-1 h-1.5 w-full accent-[#2A9D8F]"
+              />
+            </label>
+            <label className="text-[11px]">
+              রঙ ({state.imgSaturate ?? 100}%)
+              <input
+                type="range"
+                min={0}
+                max={200}
+                value={state.imgSaturate ?? 100}
+                onChange={(e) => updateState((p) => ({ ...p, imgSaturate: Number(e.target.value) }))}
+                className="mt-1 h-1.5 w-full accent-[#2A9D8F]"
+              />
+            </label>
+            <label className="text-[11px]">
+              ব্লার ({state.imgBlur ?? 0}px)
+              <input
+                type="range"
+                min={0}
+                max={12}
+                value={state.imgBlur ?? 0}
+                onChange={(e) => updateState((p) => ({ ...p, imgBlur: Number(e.target.value) }))}
+                className="mt-1 h-1.5 w-full accent-[#2A9D8F]"
+              />
+            </label>
+          </div>
+        </div>
+
         {/* 2nd Split Panel Photo */}
         {template.supportsSplitPhoto && (
           <div className="space-y-2 rounded-xl border border-[#F4A261]/40 bg-[#F4A261]/10 p-3">

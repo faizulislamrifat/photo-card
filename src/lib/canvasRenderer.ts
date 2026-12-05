@@ -22,6 +22,10 @@ let activeRenderTransforms = {
   footerX: 0,
   footerY: 0,
   footerScale: 100,
+  imgBrightness: 100,
+  imgContrast: 100,
+  imgSaturate: 100,
+  imgBlur: 0,
 };
 
 export function loadImageCached(src: string): Promise<HTMLImageElement | null> {
@@ -120,15 +124,29 @@ function drawCoverImage(
     const dx = x + (w - drawW) / 2 + offsetX;
     const dy = y + (h - drawH) / 2 + offsetY;
 
-    if (options?.effect === "bw") {
-      ctx.filter = "grayscale(100%) contrast(1.12)";
-    } else if (options?.effect === "duotone") {
-      ctx.filter = "grayscale(100%) contrast(1.15) brightness(0.95)";
-    } else if (options?.effect === "neon-rim") {
-      ctx.filter = "contrast(1.08) saturate(1.15)";
-    } else {
-      ctx.filter = "none";
+    const baseFilters: string[] = [];
+    if (activeRenderTransforms.imgBrightness !== 100) {
+      baseFilters.push(`brightness(${activeRenderTransforms.imgBrightness}%)`);
     }
+    if (activeRenderTransforms.imgContrast !== 100) {
+      baseFilters.push(`contrast(${activeRenderTransforms.imgContrast}%)`);
+    }
+    if (activeRenderTransforms.imgSaturate !== 100) {
+      baseFilters.push(`saturate(${activeRenderTransforms.imgSaturate}%)`);
+    }
+    if (activeRenderTransforms.imgBlur > 0) {
+      baseFilters.push(`blur(${activeRenderTransforms.imgBlur}px)`);
+    }
+
+    if (options?.effect === "bw") {
+      baseFilters.push("grayscale(100%)", "contrast(1.12)");
+    } else if (options?.effect === "duotone") {
+      baseFilters.push("grayscale(100%)", "contrast(1.15)", "brightness(0.95)");
+    } else if (options?.effect === "neon-rim") {
+      baseFilters.push("contrast(1.08)", "saturate(1.15)");
+    }
+
+    ctx.filter = baseFilters.length > 0 ? baseFilters.join(" ") : "none";
 
     ctx.drawImage(img, dx, dy, drawW, drawH);
     ctx.filter = "none";
@@ -723,6 +741,10 @@ export async function renderPhotoCardToCanvas(
     footerX: state.footerX ?? 0,
     footerY: state.footerY ?? 0,
     footerScale: state.footerScale ?? 100,
+    imgBrightness: state.imgBrightness ?? 100,
+    imgContrast: state.imgContrast ?? 100,
+    imgSaturate: state.imgSaturate ?? 100,
+    imgBlur: state.imgBlur ?? 0,
   };
 
   const layerVisible = (id: string) => {

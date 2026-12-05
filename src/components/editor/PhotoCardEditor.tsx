@@ -123,6 +123,7 @@ export function PhotoCardEditor({ slug, projectId }: Props) {
   const [sizePlatformTab, setSizePlatformTab] = useState<PlatformKey>("facebook");
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const [imageDragMode, setImageDragMode] = useState<"photo" | "frame">("photo");
+  const [snapGuides, setSnapGuides] = useState<{ v: boolean; h: boolean }>({ v: false, h: false });
   const [savedTime, setSavedTime] = useState("");
   const [cropper, setCropper] = useState<{
     open: boolean;
@@ -707,54 +708,38 @@ export function PhotoCardEditor({ slug, projectId }: Props) {
       const scaledDy = Math.round(dy / zoom);
 
       if (d.mode === "move") {
+        let nextX = d.origX + scaledDx;
+        let nextY = d.origY + scaledDy;
+        let snapV = false;
+        let snapH = false;
+
+        // Canva-style magnetic Snap-to-Center within 12px
+        if (Math.abs(nextX) <= 12) {
+          nextX = 0;
+          snapV = true;
+        }
+        if (Math.abs(nextY) <= 12) {
+          nextY = 0;
+          snapH = true;
+        }
+        setSnapGuides({ v: snapV, h: snapH });
+
         if (d.kind === "mainPhotoInner") {
-          setState((p) => ({
-            ...p,
-            mainImageX: d.origX + scaledDx,
-            mainImageY: d.origY + scaledDy,
-          }));
+          setState((p) => ({ ...p, mainImageX: nextX, mainImageY: nextY }));
         } else if (d.kind === "mainImage") {
-          setState((p) => ({
-            ...p,
-            imageFrameX: d.origX + scaledDx,
-            imageFrameY: d.origY + scaledDy,
-          }));
+          setState((p) => ({ ...p, imageFrameX: nextX, imageFrameY: nextY }));
         } else if (d.kind === "secondImage") {
-          setState((p) => ({
-            ...p,
-            secondImageX: d.origX + scaledDx,
-            secondImageY: d.origY + scaledDy,
-          }));
+          setState((p) => ({ ...p, secondImageX: nextX, secondImageY: nextY }));
         } else if (d.kind === "badge") {
-          setState((p) => ({
-            ...p,
-            badgeX: d.origX + scaledDx,
-            badgeY: d.origY + scaledDy,
-          }));
+          setState((p) => ({ ...p, badgeX: nextX, badgeY: nextY }));
         } else if (d.kind === "speaker") {
-          setState((p) => ({
-            ...p,
-            speakerX: d.origX + scaledDx,
-            speakerY: d.origY + scaledDy,
-          }));
+          setState((p) => ({ ...p, speakerX: nextX, speakerY: nextY }));
         } else if (d.kind === "footer") {
-          setState((p) => ({
-            ...p,
-            footerX: d.origX + scaledDx,
-            footerY: d.origY + scaledDy,
-          }));
+          setState((p) => ({ ...p, footerX: nextX, footerY: nextY }));
         } else if (d.kind === "headline") {
-          setState((p) => ({
-            ...p,
-            headlineX: d.origX + scaledDx,
-            headlineY: d.origY + scaledDy,
-          }));
+          setState((p) => ({ ...p, headlineX: nextX, headlineY: nextY }));
         } else if (d.kind === "logo") {
-          setState((p) => ({
-            ...p,
-            logoX: d.origX + scaledDx,
-            logoY: d.origY + scaledDy,
-          }));
+          setState((p) => ({ ...p, logoX: nextX, logoY: nextY }));
         } else if (d.layerId) {
           setState((p) => ({
             ...p,
@@ -819,6 +804,7 @@ export function PhotoCardEditor({ slug, projectId }: Props) {
     };
     const onWinUp = () => {
       draggingRef.current.active = false;
+      setSnapGuides({ v: false, h: false });
     };
     window.addEventListener("pointermove", onWinMove);
     window.addEventListener("pointerup", onWinUp);
@@ -1313,6 +1299,20 @@ export function PhotoCardEditor({ slug, projectId }: Props) {
                 height={effectiveTemplate.height}
                 className="block rounded-xl"
               />
+
+              {/* Canva-style Snap-to-Center Alignment Guide Lines */}
+              {snapGuides.v && (
+                <div
+                  style={{ width: Math.max(2, Math.round(2 / zoom)) }}
+                  className="pointer-events-none absolute bottom-0 left-1/2 top-0 z-40 -translate-x-1/2 bg-[#E9C46A] shadow-[0_0_8px_#E9C46A]"
+                />
+              )}
+              {snapGuides.h && (
+                <div
+                  style={{ height: Math.max(2, Math.round(2 / zoom)) }}
+                  className="pointer-events-none absolute left-0 right-0 top-1/2 z-40 -translate-y-1/2 bg-[#E9C46A] shadow-[0_0_8px_#E9C46A]"
+                />
+              )}
 
               {/* Direct Mouse Drag & 4-Corner Resize Handles for Every Object */}
               {!pencilMode && !panMode && !spacePressed && (
