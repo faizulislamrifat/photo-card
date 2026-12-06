@@ -1,5 +1,18 @@
-const CACHE_NAME = "photo-card-pwa-v1";
-const CORE_ASSETS = ["/", "/templates", "/my-work", "/brand-kit", "/batch", "/learn", "/icon.svg", "/manifest.json"];
+const CACHE_NAME = "photo-card-pwa-v2";
+const CORE_ASSETS = [
+  "/",
+  "/templates",
+  "/reel-maker",
+  "/news-feed",
+  "/carousel",
+  "/my-work",
+  "/brand-kit",
+  "/batch",
+  "/download-app",
+  "/learn",
+  "/icon.svg",
+  "/manifest.json",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
